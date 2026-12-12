@@ -179,7 +179,8 @@ def main():
     with open(OUT_ASSETS / "stations.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["station", "borough", "lines", "crimes", "entries", "entries_per_crime", "times_subway_rate",
-                    *[l.lower().replace(" ", "_") for l in MIX_LABELS[1:]],  # murder omitted: NYPD publishes no station locations for it "latitude", "longitude"])
+                    # murder omitted: NYPD publishes no station locations for it
+                    *[l.lower().replace(" ", "_") for l in MIX_LABELS[1:]], "latitude", "longitude"])
         for s in sorted(st, key=lambda s: (-s["c"], s["n"])):  # by count: rate alone puts 4-crime stops on top
             w.writerow([s["n"], s["b"], " ".join(lines_of(s["n"])), s["c"], s["r"],
                         round(s["per"]) if s["per"] else "", round(s["xr"], 2), *s["m"][1:], s["y"], s["x"]])
