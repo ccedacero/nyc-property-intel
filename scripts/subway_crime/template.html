@@ -88,7 +88,9 @@
         { "@type": "Question", "name": "Which subway line has the highest crime rate?",
           "acceptedAnswer": { "@type": "Answer", "text": "Counting each line's stations within one borough, the {{TOP_LINE}} has the highest rate, {{TOP_LINE_X}} times the subway-wide average." } },
         { "@type": "Question", "name": "What crimes are counted?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Murder, rape, other sex crimes, robbery, felony assault and misdemeanor assault reported to the NYPD with a subway station location — the same categories the New York Post used. These are complaints, not convictions. Misdemeanor assault makes up about {{MISD_PCT}}% of the total." } },
+          "acceptedAnswer": { "@type": "Answer", "text": "Rape, other sex crimes, robbery, felony assault and misdemeanor assault reported to the NYPD with a subway station location — the same categories the New York Post used. Murder is in the definition, but NYPD publishes homicides without station locations, so none can be counted. These are complaints, not convictions. Misdemeanor assault makes up about {{MISD_PCT}}% of the total." } },
+        { "@type": "Question", "name": "Why aren't murders or suicides on the map?",
+          "acceptedAnswer": { "@type": "Answer", "text": "NYPD's public complaint data leaves the location off homicides: none of its 186 murders recorded in 2026 through September is tagged to a subway station. Suicides and people struck by trains aren't crimes, so they aren't in NYPD complaint data at all." } },
         { "@type": "Question", "name": "Why do busy stations rank lower than small ones?",
           "acceptedAnswer": { "@type": "Answer", "text": "The ranking divides crimes by station entries. A hub like Times Square has the most incidents but tens of millions of entries, so each rider's share is small. A station with fewer riders and a similar number of incidents ranks higher." } },
         { "@type": "Question", "name": "How often is this updated?",
@@ -154,6 +156,7 @@
     .sc-table thead th{position:sticky;top:0;background:var(--bg-secondary);z-index:1}
     .sc-table th button{all:unset;cursor:pointer;font-weight:600;color:var(--text-primary)}
     .sc-table th[aria-sort] button::after{content:" ▾"}.sc-table th[aria-sort=ascending] button::after{content:" ▴"}
+    .sc-page input{font:1rem var(--font-sans);min-height:44px;padding:0 .7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-primary);min-width:0;width:min(100%,260px)}
     .sc-page select{font:1rem var(--font-sans);min-height:44px;padding:0 .6rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-primary)}
     .sc-cmp{border-collapse:collapse;min-width:520px;font-size:.92rem}.sc-cmp td,.sc-cmp th{padding:.45rem .7rem;border-bottom:1px solid var(--border);text-align:right;color:var(--text-secondary)}.sc-cmp td:first-child,.sc-cmp th:first-child{text-align:left;color:var(--text-primary)}
     .sc-faq h3{font-size:1.1rem;margin:1.4rem 0 .3rem;color:var(--text-primary)}
@@ -181,7 +184,7 @@
     <div class="container">
       <div class="sc-kick"><span class="sc-bul" style="background:#ff6319;color:#fff">F</span><span class="sc-bul" style="background:#00933c;color:#fff">4</span><span class="sc-bul" style="background:#ff6319;color:#fff">B</span><span class="sc-bul" style="background:#0039a6;color:#fff">C</span> NYPD complaints in subway stations, {{WINDOW}}</div>
       <h1>NYC Subway Crime Rates by Station, 2026</h1>
-      <p>Every subway station in New York City, ranked by the murders, sex crimes, robberies and assaults reported inside it, divided by the number of riders who entered. Built from NYPD and MTA open data and updated each quarter. <strong>Data through {{END_LABEL}}</strong> &middot; Updated {{TODAY_LABEL}} &middot; By Cristian Cedacero</p>
+      <p>Every subway station in New York City, ranked by the sex crimes, robberies and assaults reported inside it, divided by the number of riders who entered. Built from NYPD and MTA open data and updated each quarter. <strong>Data through {{END_LABEL}}</strong> &middot; Updated {{TODAY_LABEL}} &middot; By Cristian Cedacero</p>
 
       <div class="sc-figs">
         <div><b>{{TOTAL_CRIMES}}</b><span>major crimes in stations</span></div>
@@ -203,6 +206,7 @@
 
       <h2 id="map">Interactive map</h2>
       <p>Circle size is the number of crimes; colour is the rate per entry compared with the subway-wide average. Drag to pan, scroll or use the buttons to zoom, and select a station for its breakdown.</p>
+      <div class="sc-ctl"><label for="sc-find" class="sc-sub">Find a station</label><input id="sc-find" list="sc-names" placeholder="e.g. Fordham Rd" autocomplete="off"><datalist id="sc-names"></datalist></div>
       <div class="sc-ctl" role="group" aria-label="Offense filter" id="sc-chips"></div>
       <div class="sc-grid">
         <div class="sc-mapbox">
@@ -239,7 +243,7 @@
 
       <h2 id="all-stations">All {{N_STATIONS}} stations</h2>
       <p>Sort by any column or filter by borough. <a href="/assets/subway-crime/stations.csv?v={{CSV_VER}}">Download the full table as CSV</a> ({{CSV_KB}} KB, includes the breakdown by offense and coordinates).</p>
-      <div class="sc-ctl"><label for="sc-boro" class="sc-sub">Borough</label><select id="sc-boro"><option value="">All boroughs</option><option>Bronx</option><option>Brooklyn</option><option>Manhattan</option><option>Queens</option></select></div>
+      <div class="sc-ctl"><label for="sc-q" class="sc-sub">Search</label><input id="sc-q" type="search" placeholder="Station name" autocomplete="off"><label for="sc-boro" class="sc-sub">Borough</label><select id="sc-boro"><option value="">All boroughs</option><option>Bronx</option><option>Brooklyn</option><option>Manhattan</option><option>Queens</option></select></div>
       <div class="sc-tablewrap">
         <table class="sc-table" id="sc-table">
           <thead><tr><th scope="col"><button>Station</button></th><th scope="col"><button>Borough</button></th><th scope="col" aria-sort="descending"><button>Crimes</button></th><th scope="col"><button>Entries</button></th><th scope="col"><button>1 crime per</button></th><th scope="col"><button>× average</button></th></tr></thead>
@@ -269,7 +273,9 @@
         <li><strong>Crimes:</strong> NYPD Complaint Data, Current Year To Date (NYC Open Data <code>5uac-w243</code>), complaints from January 1 to {{END_LABEL}} that carry a subway station name, in six categories: murder, rape, sex crimes, robbery, felony assault and misdemeanor assault.</li>
         <li><strong>Riders:</strong> MTA Subway Hourly Ridership (data.ny.gov <code>5wq4-mkjj</code>), all entries at each station complex over the same dates. Entries count people tapping in, not transfers or exits.</li>
         <li><strong>Matching:</strong> NYPD and the MTA name stations differently, so each NYPD station name is matched to the nearest MTA station complex. Where one NYPD name covers several stations (several "125 Street"s, for example), each complaint goes to the nearest one. A few complaints may land on a neighbouring station.</li>
-        <li><strong>Complaints, not convictions.</strong> Counts include misdemeanor assault, so they run higher than "major felony" figures in NYPD press releases. Murders in this dataset rarely carry a station name, so they barely register here.</li>
+        <li><strong>Complaints, not convictions.</strong> Counts include misdemeanor assault, so they run higher than "major felony" figures in NYPD press releases. </li>
+        <li><strong>Murders don't appear.</strong> NYPD publishes homicides without a station name or a transit location: none of the 186 murders in its 2026 year-to-date file is tagged to the subway, so subway homicides reported in the news can't be placed on this map. The Post's count has the same gap.</li>
+        <li><strong>Suicides, train strikes and other deaths aren't crimes</strong> and aren't in NYPD complaint data at all.</li>
         <li><strong>Small numbers swing.</strong> {{TOP_C}} incidents is enough for first place. Treat the exact order below the top few as approximate.</li>
         <li>This page reports public records. It isn't safety advice and doesn't describe the neighborhoods around stations.</li>
       </ul>
@@ -283,7 +289,9 @@
         <h3>Which subway line has the highest crime rate?</h3>
         <p>Counting each line's stations within one borough, the {{TOP_LINE}} has the highest rate, {{TOP_LINE_X}} times the subway-wide average.</p>
         <h3>What crimes are counted?</h3>
-        <p>Murder, rape, other sex crimes, robbery, felony assault and misdemeanor assault reported to the NYPD with a subway station location, the same categories the New York Post used. These are complaints, not convictions.</p>
+        <p>Rape, other sex crimes, robbery, felony assault and misdemeanor assault reported to the NYPD with a subway station location, the same categories the New York Post used. Murder is included in the definition, but NYPD publishes homicides without station locations, so none can be counted. These are complaints, not convictions.</p>
+        <h3>Why aren't murders or suicides on the map?</h3>
+        <p>NYPD's public complaint data leaves the location off homicides: none of its 186 murders recorded in 2026 through September is tagged to a subway station. Suicides and people struck by trains aren't crimes, so they aren't in this data at all.</p>
         <h3>Why do busy stations rank lower than small ones?</h3>
         <p>The ranking divides crimes by station entries. A hub like Times Square has the most incidents but tens of millions of entries, so each rider's share is small.</p>
         <h3>How often is this updated?</h3>
@@ -337,7 +345,7 @@
   </footer>
 
   <script src="js/main.js?v=20260530" defer></script>
-  <script src="js/subway-crime.js?v=20261212b" defer></script>
+  <script src="js/subway-crime.js?v=20261212c" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

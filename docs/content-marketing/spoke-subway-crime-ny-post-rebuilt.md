@@ -103,7 +103,7 @@ Some other limits to keep in mind:
 - **These are complaints, not convictions.** Misdemeanor assault makes up about 57% of the total.
 - **Crimes on moving trains** are generally recorded at the nearest station, which can raise the count at a station where a train stops after an incident.
 - **Small numbers swing.** Eighteen incidents is enough for first place, so the order below the top few is approximate.
-- **Murders** in this dataset rarely carry a station name, so they barely register in any station-level count.
+- **Murders don't appear at all.** NYPD publishes homicides without a station name or transit location: none of the 186 murders in its 2026 year-to-date file is tagged to the subway. The Post's count has the same gap, so neither ranking reflects subway homicides reported in the news. Suicides and train strikes aren't crimes and aren't in the data either.
 
 ## See every station
 

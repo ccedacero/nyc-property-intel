@@ -2,7 +2,7 @@
    Data: /assets/subway-crime/data.json, built by scripts/subway_crime/build.py */
 (function () {
   'use strict';
-  var OFF = [['All', [0, 1, 2, 3, 4, 5]], ['Assault', [4, 5]], ['Robbery', [3]], ['Sex crimes', [1, 2]], ['Murder', [0]]];
+  var OFF = [['All', [0, 1, 2, 3, 4, 5]], ['Assault', [4, 5]], ['Robbery', [3]], ['Sex crimes', [1, 2]]];
   var MIXN = ['Murder', 'Rape', 'Sex crimes', 'Robbery', 'Felony assault', 'Misd. assault'];
   var LC = { 1: '#ee352e', 2: '#ee352e', 3: '#ee352e', 4: '#00933c', 5: '#00933c', 6: '#00933c', 7: '#b933ad', A: '#0039a6', C: '#0039a6', E: '#0039a6', B: '#ff6319', D: '#ff6319', F: '#ff6319', M: '#ff6319', G: '#6cbe45', J: '#996633', Z: '#996633', L: '#a7a9ac', N: '#fccc0a', Q: '#fccc0a', R: '#fccc0a', W: '#fccc0a' };
   var $ = function (id) { return document.getElementById(id); };
@@ -34,10 +34,14 @@
         rows.forEach(function (r) { tb.appendChild(r); });
       });
     });
-    $('sc-boro').addEventListener('change', function (e) {
-      var b = e.target.value;
-      Array.prototype.forEach.call(tb.rows, function (r) { r.hidden = !!b && r.dataset.b !== b; });
-    });
+    var filt = function () {
+      var b = $('sc-boro').value, q = $('sc-q').value.trim().toLowerCase();
+      Array.prototype.forEach.call(tb.rows, function (r) {
+        r.hidden = (!!b && r.dataset.b !== b) || (!!q && r.cells[0].textContent.toLowerCase().indexOf(q) < 0);
+      });
+    };
+    $('sc-boro').addEventListener('change', filt);
+    $('sc-q').addEventListener('input', filt);
   }
 
   var svg = $('sc-map');
@@ -169,6 +173,16 @@
       $(id).addEventListener('click', onRow);
       $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRow(e); } });
     });
+    var label = function (s) { return short(s.n) + ' (' + linesOf(s.n).join(',') + ') · ' + s.b; };
+    $('sc-names').innerHTML = S.slice().sort(function (a, b) { return a.n.localeCompare(b.n); }).map(function (s) { return '<option value="' + esc(label(s)) + '">'; }).join('');
+    var find = function () {
+      var v = $('sc-find').value.trim().toLowerCase(); if (!v) return;
+      var hit = S.filter(function (s) { return label(s).toLowerCase() === v; })[0] ||
+        S.filter(function (s) { return short(s.n).toLowerCase().indexOf(v) === 0; }).sort(function (a, b) { return b.r - a.r; })[0];
+      if (hit) pick(hit, true);
+    };
+    $('sc-find').addEventListener('change', find);
+    $('sc-find').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); find(); } });
     calc(); lists(); sel = rankList()[0];
     new ResizeObserver(fit).observe(svg);
     panel();

@@ -49,7 +49,7 @@ Counting crimes alone overstates the change a little, because more people rode i
 | Sex crimes (excluding rape) | 297 | 280 | −5.7% |
 | Rape | 9 | 4 | small numbers |
 
-Assaults of both kinds rose from 1,725 to 1,965, an increase of 13.9%, and account for all of the overall rise. This matches the direction of the NYPD's own transit statistics, which have reported more felony assaults in the subway in 2026. Murders rarely carry a station name in this dataset, so they aren't reflected in either year.
+Assaults of both kinds rose from 1,725 to 1,965, an increase of 13.9%, and account for all of the overall rise. This matches the direction of the NYPD's own transit statistics, which have reported more felony assaults in the subway in 2026. Murders aren't reflected in either year: NYPD publishes homicides without station locations, and none of its 186 murders recorded in 2026 through September is tagged to the subway.
 
 ## By borough
 
