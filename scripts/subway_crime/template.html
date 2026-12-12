@@ -33,7 +33,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css?v=20260813">
-  <link rel="preload" href="/assets/subway-crime/data.json" as="fetch" crossorigin>
+  <link rel="preload" href="/assets/subway-crime/data.json?v={{DATA_VER}}" as="fetch" crossorigin>
   <script src="js/posthog-init.js?v=20260522" defer></script>
 
   <script type="application/ld+json">
@@ -68,7 +68,7 @@
         "https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Current-Year-To-Date-/5uac-w243",
         "https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj"
       ],
-      "distribution": [{ "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://nycpropertyintel.com/assets/subway-crime/stations.csv" }]
+      "distribution": [{ "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://nycpropertyintel.com/assets/subway-crime/stations.csv?v={{CSV_VER}}" }]
     },
     {
       "@type": "BreadcrumbList",
@@ -206,7 +206,7 @@
       <div class="sc-ctl" role="group" aria-label="Offense filter" id="sc-chips"></div>
       <div class="sc-grid">
         <div class="sc-mapbox">
-          <svg id="sc-map" role="img" aria-label="Map of New York City subway stations sized by crime count"></svg>
+          <svg id="sc-map" data-src="/assets/subway-crime/data.json?v={{DATA_VER}}" role="img" aria-label="Map of New York City subway stations sized by crime count"></svg>
           <div class="sc-loading" id="sc-loading">Loading map data…</div>
           <div class="sc-zoom"><button id="sc-zin" aria-label="Zoom in">+</button><button id="sc-zout" aria-label="Zoom out">−</button><button id="sc-zre" aria-label="Reset view">⟲</button></div>
           <div class="sc-key"><div><b>Rate vs subway-wide</b></div><div><i style="background:#b91c1c"></i>4× or more <i style="background:#ef4444;margin-left:6px"></i>2–4×</div><div><i style="background:#f4846d"></i>1–2× <i style="background:#6b7280;margin-left:6px"></i>below average or under 3 crimes</div></div>
@@ -238,7 +238,7 @@
       </ol>
 
       <h2 id="all-stations">All {{N_STATIONS}} stations</h2>
-      <p>Sort by any column or filter by borough. <a href="/assets/subway-crime/stations.csv">Download the full table as CSV</a> ({{CSV_KB}} KB, includes the breakdown by offense and coordinates).</p>
+      <p>Sort by any column or filter by borough. <a href="/assets/subway-crime/stations.csv?v={{CSV_VER}}">Download the full table as CSV</a> ({{CSV_KB}} KB, includes the breakdown by offense and coordinates).</p>
       <div class="sc-ctl"><label for="sc-boro" class="sc-sub">Borough</label><select id="sc-boro"><option value="">All boroughs</option><option>Bronx</option><option>Brooklyn</option><option>Manhattan</option><option>Queens</option></select></div>
       <div class="sc-tablewrap">
         <table class="sc-table" id="sc-table">
@@ -337,7 +337,7 @@
   </footer>
 
   <script src="js/main.js?v=20260530" defer></script>
-  <script src="js/subway-crime.js?v=20261212" defer></script>
+  <script src="js/subway-crime.js?v=20261212b" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

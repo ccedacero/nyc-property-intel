@@ -43,7 +43,7 @@
   var svg = $('sc-map');
   if (!svg) return;
 
-  fetch('/assets/subway-crime/data.json').then(function (r) { return r.json(); }).then(start).catch(function () {
+  fetch(svg.dataset.src || '/assets/subway-crime/data.json').then(function (r) { return r.json(); }).then(start).catch(function () {
     $('sc-loading').textContent = 'The map could not load. The lists and table below have the same data.';
   });
 

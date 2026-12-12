@@ -20,7 +20,7 @@ Crime definition matches the New York Post's December 2026 analysis: murder,
 rape, sex crimes, robbery, felony assault and misdemeanor assault.
 Stdlib only.
 """
-import argparse, collections, csv, datetime as dt, html, json, math, re, urllib.parse, urllib.request
+import argparse, collections, hashlib, csv, datetime as dt, html, json, math, re, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -234,6 +234,9 @@ def main():
         "GC_PER": fmt(by_name["149 St-Grand Concourse|Bronx"]["per"]) if "149 St-Grand Concourse|Bronx" in by_name else "",
         "BJ_C": str(by_name.get("Broadway Junction|Brooklyn", {}).get("c", "")),
         "BJ_PER": fmt(by_name["Broadway Junction|Brooklyn"]["per"]) if "Broadway Junction|Brooklyn" in by_name else "",
+        # Cloudflare caches /assets/* for a year: version links by content hash.
+        "DATA_VER": hashlib.sha1((OUT_ASSETS / "data.json").read_bytes()).hexdigest()[:10],
+        "CSV_VER": hashlib.sha1((OUT_ASSETS / "stations.csv").read_bytes()).hexdigest()[:10],
         "CSV_KB": f'{(OUT_ASSETS / "stations.csv").stat().st_size/1024:.0f}',
     }
     page = (HERE / "template.html").read_text()
