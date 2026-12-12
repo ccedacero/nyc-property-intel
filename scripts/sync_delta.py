@@ -11,6 +11,7 @@ See docs/data-refresh-plan.md for the architecture.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import asyncio
 import logging
 import os
@@ -494,6 +495,17 @@ DATASETS: dict[str, DatasetCfg] = {
             "ycoordcd": "y_coord_cd",
         },
     ),
+    # NYPD current-year (YTD) complaints → same table as the historic feed.
+    # Historic (qgea-i56i) stops at Dec 31 of the prior year and is republished
+    # once a year, so without this the table had no current-year rows at all.
+    # YTD is refreshed quarterly by NYPD. cmplnt_num uses the same format in both
+    # datasets, so when a year moves into Historic the upsert merges, not duplicates.
+    "nypd_crime_complaints_ytd": DatasetCfg(
+        key="nypd_crime_complaints_ytd", socrata_id="5uac-w243",
+        table="nypd_crime_complaints",
+        cursor_col="rpt_dt", pk_cols=("cmplnt_num",), tier=3,
+        column_map=None,  # set below: identical to the historic feed
+    ),
     # ── ACRIS sub-tables ──────────────────────────────────────────────
     # No per-row PK: each (documentid, goodthroughdate) is a snapshot of a
     # composite-keyed record. Source ships full document state in monthly
@@ -570,6 +582,12 @@ DATASETS: dict[str, DatasetCfg] = {
         },
     ),
 }
+
+# The YTD feed shares the historic feed's schema and column map.
+DATASETS["nypd_crime_complaints_ytd"] = dataclasses.replace(
+    DATASETS["nypd_crime_complaints_ytd"],
+    column_map=DATASETS["nypd_crime_complaints"].column_map,
+)
 
 # ── Tunables ──────────────────────────────────────────────────────────
 PAGE_SIZE = 50_000

@@ -9,7 +9,8 @@ Radius-based querying is more accurate than address string matching for crime
 data because incidents are geocoded to the crime scene, not the complainant's
 address.
 
-Dataset: NYC Open Data `5uac-w243` (NYPD Complaint Data Historic, 2006–prior year)
+Datasets: NYC Open Data `qgea-i56i` (NYPD Complaint Data Historic, 2006–prior year)
+and `5uac-w243` (Current Year To Date, refreshed quarterly), both synced into one table.
 Update cadence: bulk refresh (local) or annual (Socrata)
 """
 
@@ -28,6 +29,17 @@ from nyc_property_intel.socrata import SocrataError, query_socrata
 logger = logging.getLogger(__name__)
 
 _SOCRATA_DATASET = "5uac-w243"
+
+def _truncation_note(returned: int, limit: int) -> str:
+    """Flag when the result hit the row limit, so summary counts aren't read as totals."""
+    if returned >= limit:
+        return (
+            f" Results hit the {limit}-row limit: the summary counts only these {returned} "
+            "complaints, and the true total is higher. Raise `limit` (max 200) or narrow "
+            "the radius or filters for a complete count."
+        )
+    return ""
+
 
 # ── SQL ───────────────────────────────────────────────────────────────────────
 
@@ -266,10 +278,15 @@ async def get_nypd_crime(
             "total_returned": len(incidents_list),
             "summary": _summarize(incidents_list),
             "incidents": incidents_list,
-            "data_source": "NYPD Complaint Data Historic — local DB (NYC Open Data 5uac-w243)",
+            "data_source": (
+                "NYPD Complaint Data, Historic + Current Year To Date — local DB "
+                "(NYC Open Data qgea-i56i + 5uac-w243)"
+            ),
             "data_note": (
                 f"Bounding-box search: ~{radius_meters} m from property coordinates. "
-                f"Historic dataset covers 2006 {coverage}."
+                f"Data covers 2006 {coverage}; NYPD publishes the current year "
+                "quarterly, so the latest few months may not be in yet."
+                + _truncation_note(len(incidents_list), limit)
             ),
         }
     except asyncpg.UndefinedTableError:
@@ -307,10 +324,10 @@ async def get_nypd_crime(
         "total_returned": len(incidents_raw),
         "summary": _summarize(incidents_raw),
         "incidents": incidents_raw,
-        "data_source": "NYPD Complaint Data Historic via Socrata API (5uac-w243)",
+        "data_source": "NYPD Complaint Data Current Year To Date via Socrata API (5uac-w243)",
         "data_note": (
             f"Bounding-box search: ~{radius_meters} m from property coordinates. "
-            "Historic dataset covers 2006 through prior calendar year. "
-            "For current year, results may be incomplete."
+            "Current Year To Date dataset only (local DB unavailable)."
+            + _truncation_note(len(incidents_raw), limit)
         ),
     }
