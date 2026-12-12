@@ -10,6 +10,7 @@ import re
 import sys
 import json
 import math
+import datetime as _dt
 from pathlib import Path
 
 import markdown
@@ -127,7 +128,7 @@ words = len(re.findall(r"\w+", body))
 read_min = max(1, math.ceil(words / 225))
 meta_line = (
     f'<p class="article-meta">By <strong>NYC Property Intel</strong> · '
-    f'Updated June 3, 2026 · {read_min} min read</p>'
+    f'Updated {_dt.date.fromisoformat(pub_date).strftime("%B %-d, %Y")} · {read_min} min read</p>'
 )
 html_body = html_body.replace("</h1>", "</h1>\n" + meta_line, 1)
 

@@ -35,6 +35,9 @@ PAGES = [
     ("/hpd-violations", "hpd-violations.html", "monthly", "0.8"),
     ("/dob-violations", "dob-violations.html", "monthly", "0.8"),
     ("/property-owner-lookup", "property-owner-lookup.html", "monthly", "0.8"),
+    ("/nyc-subway-crime-by-station", "nyc-subway-crime-by-station.html", "monthly", "0.8"),
+    ("/nyc-subway-crime-ranking-ny-post-rebuilt", "nyc-subway-crime-ranking-ny-post-rebuilt.html", "monthly", "0.7"),
+    ("/nyc-subway-crime-2026-vs-2025", "nyc-subway-crime-2026-vs-2025.html", "monthly", "0.7"),
     ("/chat", "chat.html", "monthly", "0.9"),
     ("/legal", "legal.html", "yearly", "0.3"),
 ]

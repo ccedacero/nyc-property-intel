@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>NYC Subway Crime by Station (2026): All Stops Ranked</title>
+  <meta name="description" content="Major crimes per rider at every NYC subway station, {{SHORT_WINDOW}}: interactive map, full list, rankings by line and borough. From NYPD and MTA open data.">
+  <meta name="keywords" content="nyc subway crime by station, subway crime map nyc, nyc subway crime statistics 2026, subway station crime rate, most dangerous subway stations nyc, sutphin blvd station crime">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="author" content="NYC Property Intel">
+  <meta name="theme-color" content="#0f172a">
+
+  <meta property="og:title" content="NYC Subway Crime by Station (2026): All Stops Ranked">
+  <meta property="og:description" content="Every NYC subway station ranked by major crimes per rider entry, {{WINDOW}}. {{TOP_NAME}} ({{TOP_LINES}}) logged one per {{TOP_PER}} entries, {{TOP_X}}× the subway-wide rate.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="NYC Property Intel">
+  <meta property="og:url" content="https://nycpropertyintel.com/nyc-subway-crime-by-station">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://nycpropertyintel.com/assets/subway-crime/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="article:published_time" content="2026-12-12">
+  <meta property="article:modified_time" content="{{TODAY_ISO}}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NYC Subway Crime by Station (2026): All Stops Ranked">
+  <meta name="twitter:description" content="Every NYC subway station ranked by major crimes per rider entry, {{WINDOW}}. Interactive map + full list from NYPD and MTA open data.">
+  <meta name="twitter:image" content="https://nycpropertyintel.com/assets/subway-crime/og.png">
+  <meta name="twitter:site" content="@nycpropertyintel">
+
+  <link rel="canonical" href="https://nycpropertyintel.com/nyc-subway-crime-by-station">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css?v=20260813">
+  <link rel="preload" href="/assets/subway-crime/data.json?v={{DATA_VER}}" as="fetch" crossorigin>
+  <script src="js/posthog-init.js?v=20260522" defer></script>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://nycpropertyintel.com/nyc-subway-crime-by-station#webpage",
+      "url": "https://nycpropertyintel.com/nyc-subway-crime-by-station",
+      "name": "NYC Subway Crime by Station (2026): All Stops Ranked",
+      "isPartOf": { "@id": "https://nycpropertyintel.com/#website" },
+      "inLanguage": "en-US",
+      "datePublished": "2026-12-12",
+      "dateModified": "{{TODAY_ISO}}",
+      "breadcrumb": { "@id": "https://nycpropertyintel.com/nyc-subway-crime-by-station#breadcrumb" },
+      "author": { "@type": "Person", "@id": "https://nycpropertyintel.com/#person", "name": "Cristian Cedacero", "url": "https://github.com/ccedacero" }
+    },
+    {
+      "@type": "Dataset",
+      "name": "NYC subway station crime rates, {{WINDOW}}",
+      "description": "Major crimes (murder, rape, sex crimes, robbery, felony and misdemeanor assault) reported to the NYPD inside each New York City subway station, matched to MTA station entries to give crimes per entry for {{N_STATIONS}} station complexes.",
+      "url": "https://nycpropertyintel.com/nyc-subway-crime-by-station",
+      "creator": { "@type": "Organization", "name": "NYC Property Intel", "url": "https://nycpropertyintel.com" },
+      "license": "https://opendata.cityofnewyork.us/overview/#termsofuse",
+      "isAccessibleForFree": true,
+      "dateModified": "{{TODAY_ISO}}",
+      "temporalCoverage": "2026-01-01/{{END_ISO}}",
+      "spatialCoverage": { "@type": "Place", "name": "New York City" },
+      "variableMeasured": ["Major crime complaints per station", "Station entries", "Entries per crime", "Crime rate relative to subway-wide average"],
+      "isBasedOn": [
+        "https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Current-Year-To-Date-/5uac-w243",
+        "https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj"
+      ],
+      "distribution": [{ "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://nycpropertyintel.com/assets/subway-crime/stations.csv?v={{CSV_VER}}" }]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://nycpropertyintel.com/nyc-subway-crime-by-station#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://nycpropertyintel.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Subway Crime by Station", "item": "https://nycpropertyintel.com/nyc-subway-crime-by-station" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Which NYC subway station has the highest crime rate?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Per rider, {{TOP_NAME}} ({{TOP_LINES}}) in {{TOP_BORO}}: {{TOP_C}} major crimes from January to {{END_LABEL}}, or one per {{TOP_PER}} entries, about {{TOP_X}} times the subway-wide rate of one per {{AVG}} entries. Counting stations with at least 10 crimes." } },
+        { "@type": "Question", "name": "Which subway station has the most crimes?",
+          "acceptedAnswer": { "@type": "Answer", "text": "{{RAW_TOP}}, with {{RAW_TOP_C}} major crimes. Because so many people pass through it, its rate per entry is {{RAW_TOP_X}} times the subway-wide average." } },
+        { "@type": "Question", "name": "Which subway line has the highest crime rate?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Counting each line's stations within one borough, the {{TOP_LINE}} has the highest rate, {{TOP_LINE_X}} times the subway-wide average." } },
+        { "@type": "Question", "name": "What crimes are counted?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Rape, other sex crimes, robbery, felony assault and misdemeanor assault reported to the NYPD with a subway station location — the same categories the New York Post used. Murder is in the definition, but NYPD publishes homicides without station locations, so none can be counted. These are complaints, not convictions. Misdemeanor assault makes up about {{MISD_PCT}}% of the total." } },
+        { "@type": "Question", "name": "Why aren't murders or suicides on the map?",
+          "acceptedAnswer": { "@type": "Answer", "text": "NYPD's public complaint data leaves the location off homicides: none of its 186 murders recorded in 2026 through September is tagged to a subway station. Suicides and people struck by trains aren't crimes, so they aren't in NYPD complaint data at all." } },
+        { "@type": "Question", "name": "Why do busy stations rank lower than small ones?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The ranking divides crimes by station entries. A hub like Times Square has the most incidents but tens of millions of entries, so each rider's share is small. A station with fewer riders and a similar number of incidents ranks higher." } },
+        { "@type": "Question", "name": "How often is this updated?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Quarterly. The NYPD releases year-to-date complaint data with locations once a quarter. This edition covers January 1 to {{END_LABEL}}." } }
+      ]
+    }
+  ]
+}
+  </script>
+  <style>
+    .sc-page{padding:5rem 0 3rem}
+    .sc-page h1{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.08;margin:.5rem 0 1rem;max-width:24ch}
+    .sc-page h2{font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.15;margin:3rem 0 .6rem}
+    .sc-page p,.sc-page li{color:var(--text-secondary);line-height:1.65;max-width:72ch}
+    .sc-page strong{color:var(--text-primary)}
+    .sc-page a{color:var(--accent)}
+    .sc-kick{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;color:var(--text-secondary);font-weight:600;font-size:.95rem}
+    .sc-bul{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border-radius:50%;font-weight:800;font-size:.8rem;line-height:1;margin-right:2px;vertical-align:middle}
+    .sc-kick .sc-bul{width:1.9rem;height:1.9rem;font-size:1.05rem}
+    .sc-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.2rem 2rem;border-top:1px solid var(--border);margin:2rem 0;padding-top:1.4rem}
+    .sc-figs b{display:block;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;color:var(--text-primary);line-height:1.1}
+    .sc-figs span{color:var(--text-secondary);font-size:.9rem}
+    .sc-figs .hot b{color:#ff5a4f}
+    .sc-find{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.2rem 1.4rem}
+    .sc-find ul{margin:.4rem 0 0 1.1rem}.sc-find li{margin:.35rem 0}
+    .sc-ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:1rem 0 .8rem}
+    .sc-chip{font:600 .95rem var(--font-sans);min-height:44px;padding:0 1rem;border-radius:22px;border:1px solid var(--border);background:transparent;color:var(--text-primary);cursor:pointer}
+    .sc-chip[aria-pressed=true]{background:var(--text-primary);color:var(--bg-primary)}
+    .sc-chip:focus-visible,.sc-page button:focus-visible,.sc-page select:focus-visible,.sc-page th button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+    .sc-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1.2rem;align-items:start}
+    @media(max-width:900px){.sc-grid{grid-template-columns:minmax(0,1fr)}}
+    .sc-mapbox{position:relative;background:#111827;border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;touch-action:none}
+    #sc-map{display:block;width:100%;height:min(76vh,740px);cursor:grab}
+    #sc-map.drag{cursor:grabbing}
+    .sc-zoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+    .sc-zoom button{width:44px;height:44px;border-radius:8px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-primary);font:700 1.2rem var(--font-sans);cursor:pointer}
+    .sc-key{position:absolute;left:10px;bottom:10px;background:rgba(15,23,42,.9);border:1px solid var(--border);border-radius:8px;padding:.5rem .7rem;font-size:.8rem;line-height:1.5;color:var(--text-secondary)}
+    .sc-key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+    .sc-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--text-secondary)}
+    .sc-panel{background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem}
+    .sc-panel h3{font-size:1.4rem;margin-bottom:.3rem}
+    .sc-sub{color:var(--text-secondary);font-size:.9rem}
+    .sc-big{font-size:2.4rem;font-weight:800;color:#ff5a4f;line-height:1;margin-top:.7rem}
+    .sc-stat{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--border);padding:.5rem 0;font-size:.95rem;color:var(--text-secondary)}
+    .sc-stat b{color:var(--text-primary);font-variant-numeric:tabular-nums}
+    .sc-row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2em;gap:.5rem;align-items:center;font-size:.85rem;margin:.3rem 0;color:var(--text-secondary)}
+    .sc-row b{text-align:right;color:var(--text-primary)}
+    .sc-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:.35rem}.sc-bar i{display:block;height:100%;background:#ef4444}
+    .sc-row .sc-bar{margin:0;height:10px}
+    .sc-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:2.5rem}
+    .sc-rank{list-style:none;margin:0;padding:0}
+    .sc-rank li{display:grid;grid-template-columns:2em minmax(0,1fr) 4em;gap:.6rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border);max-width:none}
+    .sc-rank li[data-i]{cursor:pointer}.sc-rank li[data-i]:hover{background:var(--bg-secondary)}
+    .sc-n{font-weight:800;color:var(--text-muted)}
+    .sc-nm{font-weight:600;color:var(--text-primary)}
+    .sc-meta{font-size:.82rem;color:var(--text-secondary)}
+    .sc-x{font-weight:800;text-align:right;color:var(--text-primary);font-variant-numeric:tabular-nums}
+    .sc-tablewrap{overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius)}
+    .sc-table{border-collapse:collapse;width:100%;min-width:620px;font-size:.92rem}
+    .sc-table th,.sc-table td{padding:.5rem .7rem;border-bottom:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+    .sc-table td:first-child,.sc-table th:first-child,.sc-table td:nth-child(2),.sc-table th:nth-child(2){text-align:left}
+    .sc-table td:first-child{color:var(--text-primary);font-weight:600}
+    .sc-table thead th{position:sticky;top:0;background:var(--bg-secondary);z-index:1}
+    .sc-table th button{all:unset;cursor:pointer;font-weight:600;color:var(--text-primary)}
+    .sc-table th[aria-sort] button::after{content:" ▾"}.sc-table th[aria-sort=ascending] button::after{content:" ▴"}
+    .sc-page input{font:1rem var(--font-sans);min-height:44px;padding:0 .7rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-primary);min-width:0;width:min(100%,260px)}
+    .sc-page select{font:1rem var(--font-sans);min-height:44px;padding:0 .6rem;border-radius:8px;border:1px solid var(--border);background:var(--bg-secondary);color:var(--text-primary)}
+    .sc-cmp{border-collapse:collapse;min-width:520px;font-size:.92rem}.sc-cmp td,.sc-cmp th{padding:.45rem .7rem;border-bottom:1px solid var(--border);text-align:right;color:var(--text-secondary)}.sc-cmp td:first-child,.sc-cmp th:first-child{text-align:left;color:var(--text-primary)}
+    .sc-faq h3{font-size:1.1rem;margin:1.4rem 0 .3rem;color:var(--text-primary)}
+    svg text{font-family:var(--font-sans)}
+  </style>
+</head>
+<body>
+  <a href="#article-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <nav class="container nav" aria-label="Main navigation">
+      <a href="/" class="nav-logo">NYC Property Intel</a>
+      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/nyc-property-due-diligence">Due-Diligence Guide</a></li>
+        <li><a href="/chat" class="btn btn-sm btn-accent">Try It Free &rarr;</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="sc-page" id="article-content">
+    <div class="container">
+      <div class="sc-kick"><span class="sc-bul" style="background:#ff6319;color:#fff">F</span><span class="sc-bul" style="background:#00933c;color:#fff">4</span><span class="sc-bul" style="background:#ff6319;color:#fff">B</span><span class="sc-bul" style="background:#0039a6;color:#fff">C</span> NYPD complaints in subway stations, {{WINDOW}}</div>
+      <h1>NYC Subway Crime Rates by Station, 2026</h1>
+      <p>Every subway station in New York City, ranked by the sex crimes, robberies and assaults reported inside it, divided by the number of riders who entered. Built from NYPD and MTA open data and updated each quarter. <strong>Data through {{END_LABEL}}</strong> &middot; Updated {{TODAY_LABEL}} &middot; By Cristian Cedacero</p>
+
+      <div class="sc-figs">
+        <div><b>{{TOTAL_CRIMES}}</b><span>major crimes in stations</span></div>
+        <div><b>{{TOTAL_RIDES_M}}M</b><span>station entries</span></div>
+        <div><b>1 per {{AVG}}</b><span>subway-wide rate</span></div>
+        <div class="hot"><b>{{TOP_X}}×</b><span>{{TOP_NAME}} ({{TOP_LINES}}), the highest rate</span></div>
+      </div>
+
+      <section class="sc-find" aria-labelledby="key-findings">
+        <h2 id="key-findings" style="margin-top:0">Key findings</h2>
+        <ul>
+          <li><strong>{{TOP_NAME}} ({{TOP_LINES}}) in {{TOP_BORO}} has the highest crime rate per rider:</strong> {{TOP_C}} major crimes, one per {{TOP_PER}} entries, {{TOP_X}} times the subway-wide rate of one per {{AVG}}.</li>
+          <li><strong>{{BRONX_TOP10}} of the 10 highest-rate stations are in the Bronx</strong>, mostly on the 2, 5 and B/D lines.</li>
+          <li><strong>The {{TOP_LINE}} has the highest rate of any line</strong> within a borough, {{TOP_LINE_X}}× the average.</li>
+          <li><strong>{{RAW_TOP}} has the most incidents ({{RAW_TOP_C}})</strong>, but its rate per entry is only {{RAW_TOP_X}}× average because so many people pass through it.</li>
+          <li>Misdemeanor assault is about {{MISD_PCT}}% of all counted crimes.</li>
+        </ul>
+      </section>
+
+      <h2 id="map">Interactive map</h2>
+      <p>Circle size is the number of crimes; colour is the rate per entry compared with the subway-wide average. Drag to pan, scroll or use the buttons to zoom, and select a station for its breakdown.</p>
+      <div class="sc-ctl"><label for="sc-find" class="sc-sub">Find a station</label><input id="sc-find" list="sc-names" placeholder="e.g. Fordham Rd" autocomplete="off"><datalist id="sc-names"></datalist></div>
+      <div class="sc-ctl" role="group" aria-label="Offense filter" id="sc-chips"></div>
+      <div class="sc-grid">
+        <div class="sc-mapbox">
+          <svg id="sc-map" data-src="/assets/subway-crime/data.json?v={{DATA_VER}}" role="img" aria-label="Map of New York City subway stations sized by crime count"></svg>
+          <div class="sc-loading" id="sc-loading">Loading map data…</div>
+          <div class="sc-zoom"><button id="sc-zin" aria-label="Zoom in">+</button><button id="sc-zout" aria-label="Zoom out">−</button><button id="sc-zre" aria-label="Reset view">⟲</button></div>
+          <div class="sc-key"><div><b>Rate vs subway-wide</b></div><div><i style="background:#b91c1c"></i>4× or more <i style="background:#ef4444;margin-left:6px"></i>2–4×</div><div><i style="background:#f4846d"></i>1–2× <i style="background:#6b7280;margin-left:6px"></i>below average or under 3 crimes</div></div>
+        </div>
+        <aside class="sc-panel" id="sc-panel" aria-live="polite"><h3>Select a station</h3><p class="sc-sub">Tap a circle on the map or a row in the lists below.</p></aside>
+      </div>
+
+      <div class="sc-cols">
+        <div>
+          <h2 id="highest-rate">Highest crime rate per entry</h2>
+          <p>Times the subway-wide rate, for stations with at least 10 crimes so that a quiet stop with two incidents can't top the list. <span id="sc-ratenote"></span></p>
+          <ol class="sc-rank" id="sc-rate">
+{{RATE_LIST}}
+          </ol>
+        </div>
+        <div>
+          <h2 id="most-crimes">Most crimes, regardless of ridership</h2>
+          <p>The biggest hubs carry the most incidents but rank low per rider, because so many people pass through them.</p>
+          <ol class="sc-rank" id="sc-raw">
+{{RAW_LIST}}
+          </ol>
+        </div>
+      </div>
+
+      <h2 id="by-line">Subway lines by borough</h2>
+      <p>All crimes and entries at the stations each line stops at within one borough. A station shared by several lines counts toward each of them. Lines with at least 20 crimes.</p>
+      <ol class="sc-rank">
+{{LINE_LIST}}
+      </ol>
+
+      <h2 id="all-stations">All {{N_STATIONS}} stations</h2>
+      <p>Sort by any column or filter by borough. <a href="/assets/subway-crime/stations.csv?v={{CSV_VER}}">Download the full table as CSV</a> ({{CSV_KB}} KB, includes the breakdown by offense and coordinates).</p>
+      <div class="sc-ctl"><label for="sc-q" class="sc-sub">Search</label><input id="sc-q" type="search" placeholder="Station name" autocomplete="off"><label for="sc-boro" class="sc-sub">Borough</label><select id="sc-boro"><option value="">All boroughs</option><option>Bronx</option><option>Brooklyn</option><option>Manhattan</option><option>Queens</option></select></div>
+      <div class="sc-tablewrap">
+        <table class="sc-table" id="sc-table">
+          <thead><tr><th scope="col"><button>Station</button></th><th scope="col"><button>Borough</button></th><th scope="col" aria-sort="descending"><button>Crimes</button></th><th scope="col"><button>Entries</button></th><th scope="col"><button>1 crime per</button></th><th scope="col"><button>× average</button></th></tr></thead>
+          <tbody>
+{{FULL_ROWS}}
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="vs-ny-post">How this compares with the New York Post's ranking</h2>
+      <p>On December 9, 2026 the New York Post published an analysis of "the most dangerous subway stations in NYC," naming Sutphin Blvd #1 and four of its top 10 stations. Rebuilt from the same public data with the same crime categories, the numbers line up closely; <a href="/nyc-subway-crime-ranking-ny-post-rebuilt">we explain the differences here</a>.</p>
+      <div class="sc-tablewrap" style="max-height:none">
+        <table class="sc-cmp">
+          <thead><tr><th>Station</th><th>Post: crimes</th><th>Here: crimes</th><th>Post: 1 per</th><th>Here: 1 per</th></tr></thead>
+          <tbody>
+            <tr><td>Sutphin Blvd (F)</td><td>18</td><td>{{SUTPHIN_C}}</td><td>40,770</td><td>{{SUTPHIN_PER}}</td></tr>
+            <tr><td>149 St–Grand Concourse</td><td>37</td><td>{{GC_C}}</td><td>51,220</td><td>{{GC_PER}}</td></tr>
+            <tr><td>Broadway Junction</td><td>not given</td><td>{{BJ_C}}</td><td>64,030</td><td>{{BJ_PER}}</td></tr>
+            <tr><td>Subway-wide</td><td></td><td>{{TOTAL_CRIMES}}</td><td>396,000</td><td>{{AVG}}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Is crime in the subway up from last year? See <a href="/nyc-subway-crime-2026-vs-2025">NYC subway crime in 2026 vs. 2025</a>, by borough, offense and time of day.</p>
+
+      <h2 id="methodology">Methodology and limits</h2>
+      <ul>
+        <li><strong>Crimes:</strong> NYPD Complaint Data, Current Year To Date (NYC Open Data <code>5uac-w243</code>), complaints from January 1 to {{END_LABEL}} that carry a subway station name, in six categories: murder, rape, sex crimes, robbery, felony assault and misdemeanor assault.</li>
+        <li><strong>Riders:</strong> MTA Subway Hourly Ridership (data.ny.gov <code>5wq4-mkjj</code>), all entries at each station complex over the same dates. Entries count people tapping in, not transfers or exits.</li>
+        <li><strong>Matching:</strong> NYPD and the MTA name stations differently, so each NYPD station name is matched to the nearest MTA station complex. Where one NYPD name covers several stations (several "125 Street"s, for example), each complaint goes to the nearest one. A few complaints may land on a neighbouring station.</li>
+        <li><strong>Complaints, not convictions.</strong> Counts include misdemeanor assault, so they run higher than "major felony" figures in NYPD press releases. </li>
+        <li><strong>Murders don't appear.</strong> NYPD publishes homicides without a station name or a transit location: none of the 186 murders in its 2026 year-to-date file is tagged to the subway, so subway homicides reported in the news can't be placed on this map. The Post's count has the same gap.</li>
+        <li><strong>Suicides, train strikes and other deaths aren't crimes</strong> and aren't in NYPD complaint data at all.</li>
+        <li><strong>Small numbers swing.</strong> {{TOP_C}} incidents is enough for first place. Treat the exact order below the top few as approximate.</li>
+        <li>This page reports public records. It isn't safety advice and doesn't describe the neighborhoods around stations.</li>
+      </ul>
+
+      <h2 id="sources">Sources: check it yourself</h2>
+      <p>Everything on this page comes from free public datasets. Download them, apply the same filters, and you should get the same counts.</p>
+      <ul>
+        <li><a href="https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Current-Year-To-Date-/5uac-w243" target="_blank" rel="noopener">NYPD Complaint Data, Current Year To Date</a> (NYC Open Data, <code>5uac-w243</code>): filter to a non-blank <code>STATION_NAME</code>, complaint dates January 1 – {{END_LABEL}}, and the offense types listed in the method above.</li>
+        <li><a href="https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj" target="_blank" rel="noopener">MTA Subway Hourly Ridership, Beginning 2025</a> (data.ny.gov, <code>5wq4-mkjj</code>): sum <code>ridership</code> by <code>station_complex</code> over the same dates.</li>
+        <li><a href="https://data.ny.gov/Transportation/MTA-Subway-Service-Lines/s692-irgq" target="_blank" rel="noopener">MTA Subway Service Lines</a> and <a href="https://data.cityofnewyork.us/City-Government/Borough-Boundaries/gthc-hcne" target="_blank" rel="noopener">NYC Borough Boundaries</a>: the map shapes.</li>
+        <li><a href="https://www.yahoo.com/news/articles/most-dangerous-subway-stations-nyc-003503109.html" target="_blank" rel="noopener">"The most dangerous subway stations in NYC — and the borough with 5 of the worst"</a>, New York Post via Yahoo News, December 2026: the ranking compared above.</li>
+        <li><a href="/assets/subway-crime/stations.csv?v={{CSV_VER}}">Our results as CSV</a>: every station, with counts by offense, entries and coordinates.</li>
+        <li><a href="https://github.com/ccedacero/nyc-property-intel/blob/main/scripts/subway_crime/build.py" target="_blank" rel="noopener">The code that builds this page</a> (open source, MIT): downloads both datasets, matches stations and computes every number shown.</li>
+      </ul>
+
+      <section class="sc-faq">
+        <h2 id="faq">FAQ</h2>
+        <h3>Which NYC subway station has the highest crime rate?</h3>
+        <p>Per rider, {{TOP_NAME}} ({{TOP_LINES}}) in {{TOP_BORO}}: {{TOP_C}} major crimes from January to {{END_LABEL}}, or one per {{TOP_PER}} entries, about {{TOP_X}} times the subway-wide rate of one per {{AVG}} entries. Counting stations with at least 10 crimes.</p>
+        <h3>Which subway station has the most crimes?</h3>
+        <p>{{RAW_TOP}}, with {{RAW_TOP_C}} major crimes. Because so many people pass through it, its rate per entry is {{RAW_TOP_X}} times the subway-wide average.</p>
+        <h3>Which subway line has the highest crime rate?</h3>
+        <p>Counting each line's stations within one borough, the {{TOP_LINE}} has the highest rate, {{TOP_LINE_X}} times the subway-wide average.</p>
+        <h3>What crimes are counted?</h3>
+        <p>Rape, other sex crimes, robbery, felony assault and misdemeanor assault reported to the NYPD with a subway station location, the same categories the New York Post used. Murder is included in the definition, but NYPD publishes homicides without station locations, so none can be counted. These are complaints, not convictions.</p>
+        <h3>Why aren't murders or suicides on the map?</h3>
+        <p>NYPD's public complaint data leaves the location off homicides: none of its 186 murders recorded in 2026 through September is tagged to a subway station. Suicides and people struck by trains aren't crimes, so they aren't in this data at all.</p>
+        <h3>Why do busy stations rank lower than small ones?</h3>
+        <p>The ranking divides crimes by station entries. A hub like Times Square has the most incidents but tens of millions of entries, so each rider's share is small.</p>
+        <h3>How often is this updated?</h3>
+        <p>Quarterly. The NYPD releases year-to-date complaint data with locations once a quarter. This edition covers January 1 to {{END_LABEL}}; the next adds October to December.</p>
+      </section>
+
+      <aside class="article-cta-box" id="scan">
+        <h2>Check crime, violations and liens around any NYC building</h2>
+        <p>The subway is one data point. NYC Property Intel cross-checks 20+ official NYC datasets across 9 city agencies &mdash; NYPD complaints near an address, HPD and DOB violations, liens, sales and permits &mdash; in one plain-English query.</p>
+        <p><a href="/chat" class="btn btn-primary">Look up a property free &rarr;</a></p>
+        <p class="article-cta-fine">Sources: NYC Open Data and data.ny.gov, reproduced under their terms of use. Not legal, safety or investment advice &mdash; see our <a href="/legal">terms</a> and <a href="/legal#fair-housing-policy">fair housing policy</a>.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-disclaimer">
+        <p>
+          <strong>Disclaimer:</strong> NYC Property Intel is provided for
+          <strong>educational and informational purposes only</strong>. It does not constitute
+          legal, tax, financial, or investment advice. The information presented is sourced
+          from NYC public records and may not be current, complete, or accurate. This tool is
+          <strong>not a substitute</strong> for a professional title search, property appraisal,
+          environmental assessment, or building inspection. Always consult qualified professionals
+          (attorneys, licensed appraisers, engineers) before making real estate decisions. NYC Property Intel
+          is not affiliated with the City of New York or any city agency.
+        </p>
+        <p>
+          NYC Property Intel is not a consumer reporting agency under the Fair Credit Reporting Act.
+          Its data must not be used to make decisions about tenant-screening, employment, credit,
+          or insurance eligibility, and must not be used for property valuations in connection with
+          credit or lending decisions. It is not an appraisal tool.
+        </p>
+        <p>
+          All real estate data is subject to the
+          <a href="https://www.hud.gov/program_offices/fair_housing_equal_opp/fair_housing_act_overview" target="_blank" rel="noopener noreferrer">Federal Fair Housing Act</a>
+          and to New York State and New York City Human Rights Laws.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="/nyc-property-due-diligence">Due Diligence Guide</a>
+        <a href="/nyc-subway-crime-by-station">Subway Crime by Station</a>
+        <a href="/legal">Terms of Use &amp; Privacy Policy</a>
+        <a href="/legal#fair-housing-policy">Fair Housing Policy</a>
+        <a href="https://github.com/ccedacero/nyc-property-intel" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="footer-license">MIT License</span>
+      </div>
+      <p class="footer-copy">&copy; 2026 NYC Property Intel. Not affiliated with the City of New York.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js?v=20260530" defer></script>
+  <script src="js/subway-crime.js?v=20261212c" defer></script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

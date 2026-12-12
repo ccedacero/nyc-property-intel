@@ -11,6 +11,7 @@ dumps/
 .ruff_cache/
 __pycache__/
 *.csv
+!site/assets/subway-crime/stations.csv
 
 # Python backend / tooling (not part of the static site output)
 src/
