@@ -1,8 +1,8 @@
 ---
-title: "We Rebuilt the NY Post's Subway Crime Ranking: All 428 Stations"
+title: "NY Post's Subway Crime Ranking, Rebuilt: All 428 Stations"
 slug: /nyc-subway-crime-ranking-ny-post-rebuilt
 breadcrumb: "NY Post Subway Ranking, Rebuilt"
-meta_description: "The NY Post named Sutphin Blvd NYC's worst subway station for crime. We rebuilt its ranking from NYPD and MTA open data for all 428 stations. Here's what matches."
+meta_description: "The NY Post ranked Sutphin Blvd NYC's worst subway station for crime. We rebuilt the ranking from NYPD and MTA open data for all 428 stations."
 primary_keyword: most dangerous subway stations nyc ny post
 secondary_keywords:
   - sutphin blvd subway station crime
@@ -25,7 +25,7 @@ On December 9, 2026 the New York Post published "The most dangerous subway stati
 > - **The line ranking matches:** the B, D, 2 and 5 in the Bronx, then the A and C in Brooklyn.
 > - **The busiest hubs have the most incidents but low rates:** Times Square logged 101 crimes, at just 1.1 times the average rate.
 
-*Data: NYPD Complaint Data Current Year To Date (NYC Open Data `5uac-w243`) and MTA Subway Hourly Ridership (data.ny.gov `5wq4-mkjj`), January 1 – September 30, 2026.*
+*Data: [NYPD Complaint Data Current Year To Date](https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Current-Year-To-Date-/5uac-w243) (NYC Open Data `5uac-w243`) and [MTA Subway Hourly Ridership](https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj) (data.ny.gov `5wq4-mkjj`), January 1 – September 30, 2026. The Post's article: ["The most dangerous subway stations in NYC"](https://www.yahoo.com/news/articles/most-dangerous-subway-stations-nyc-003503109.html) (via Yahoo News). Our full results: [CSV download](/assets/subway-crime/stations.csv). Code: [build script on GitHub](https://github.com/ccedacero/nyc-property-intel/blob/main/scripts/subway_crime/build.py).*
 
 ---
 
@@ -134,7 +134,7 @@ NYPD releases year-to-date complaint data with locations once a quarter. October
     {
       "@type": "Article",
       "headline": "We Rebuilt the NY Post's Subway Crime Ranking From Open Data: All 428 Stations",
-      "description": "The NY Post named Sutphin Blvd NYC's worst subway station for crime. We rebuilt its ranking from NYPD and MTA open data for all 428 stations. Here's what matches.",
+      "description": "The NY Post ranked Sutphin Blvd NYC's worst subway station for crime. We rebuilt the ranking from NYPD and MTA open data for all 428 stations.",
       "image": "https://nycpropertyintel.com/assets/subway-crime/og.png",
       "author": { "@type": "Person", "@id": "https://nycpropertyintel.com/#person", "name": "Cristian Cedacero", "url": "https://github.com/ccedacero" },
       "publisher": { "@type": "Organization", "name": "NYC Property Intel", "logo": { "@type": "ImageObject", "url": "https://nycpropertyintel.com/assets/logo-400.png", "width": 400, "height": 400 } },

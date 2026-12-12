@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>NYC Subway Crime by Station (2026): All Stops Ranked</title>
-  <meta name="description" content="Major crimes per rider entry at every NYC subway station, January – September 2026. Interactive map, full station list, rankings by line and borough. Built from NYPD and MTA open data.">
+  <meta name="description" content="Major crimes per rider at every NYC subway station, Jan–Sep 2026: interactive map, full list, rankings by line and borough. From NYPD and MTA open data.">
   <meta name="keywords" content="nyc subway crime by station, subway crime map nyc, nyc subway crime statistics 2026, subway station crime rate, most dangerous subway stations nyc, sutphin blvd station crime">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="NYC Property Intel">
@@ -751,6 +751,17 @@
         <li><strong>Suicides, train strikes and other deaths aren't crimes</strong> and aren't in NYPD complaint data at all.</li>
         <li><strong>Small numbers swing.</strong> 18 incidents is enough for first place. Treat the exact order below the top few as approximate.</li>
         <li>This page reports public records. It isn't safety advice and doesn't describe the neighborhoods around stations.</li>
+      </ul>
+
+      <h2 id="sources">Sources: check it yourself</h2>
+      <p>Everything on this page comes from free public datasets. Download them, apply the same filters, and you should get the same counts.</p>
+      <ul>
+        <li><a href="https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Current-Year-To-Date-/5uac-w243" target="_blank" rel="noopener">NYPD Complaint Data, Current Year To Date</a> (NYC Open Data, <code>5uac-w243</code>): filter to a non-blank <code>STATION_NAME</code>, complaint dates January 1 – September 30, 2026, and the offense types listed in the method above.</li>
+        <li><a href="https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj" target="_blank" rel="noopener">MTA Subway Hourly Ridership, Beginning 2025</a> (data.ny.gov, <code>5wq4-mkjj</code>): sum <code>ridership</code> by <code>station_complex</code> over the same dates.</li>
+        <li><a href="https://data.ny.gov/Transportation/MTA-Subway-Service-Lines/s692-irgq" target="_blank" rel="noopener">MTA Subway Service Lines</a> and <a href="https://data.cityofnewyork.us/City-Government/Borough-Boundaries/gthc-hcne" target="_blank" rel="noopener">NYC Borough Boundaries</a>: the map shapes.</li>
+        <li><a href="https://www.yahoo.com/news/articles/most-dangerous-subway-stations-nyc-003503109.html" target="_blank" rel="noopener">"The most dangerous subway stations in NYC — and the borough with 5 of the worst"</a>, New York Post via Yahoo News, December 2026: the ranking compared above.</li>
+        <li><a href="/assets/subway-crime/stations.csv?v=90acc8e906">Our results as CSV</a>: every station, with counts by offense, entries and coordinates.</li>
+        <li><a href="https://github.com/ccedacero/nyc-property-intel/blob/main/scripts/subway_crime/build.py" target="_blank" rel="noopener">The code that builds this page</a> (open source, MIT): downloads both datasets, matches stations and computes every number shown.</li>
       </ul>
 
       <section class="sc-faq">

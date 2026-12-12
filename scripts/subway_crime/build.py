@@ -218,7 +218,7 @@ def main():
     by_name = {short(s["n"]) + "|" + s["b"]: s for s in st}
     bronx_top10 = sum(1 for s in rate[:10] if s["b"] == "Bronx")
     vals = {
-        "END_LABEL": end_label, "WINDOW": window, "END_ISO": a.end,
+        "END_LABEL": end_label, "SHORT_WINDOW": f"{dt.date.fromisoformat(a.start):%b}–{dt.date.fromisoformat(a.end):%b %Y}", "WINDOW": window, "END_ISO": a.end,
         "TODAY_ISO": dt.date.today().isoformat(), "TODAY_LABEL": dt.date.today().strftime("%B %-d, %Y"),
         "TOTAL_CRIMES": fmt(total_c), "TOTAL_RIDES_M": f"{total_r/1e6:,.0f}", "AVG": fmt(avg),
         "TOP_NAME": E(short(top["n"])), "TOP_LINES": E(", ".join(lines_of(top["n"]))), "TOP_BORO": E(top["b"]),

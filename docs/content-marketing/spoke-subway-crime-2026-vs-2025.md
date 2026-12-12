@@ -25,7 +25,7 @@ Yes, on the measure most riders care about. Comparing January–September 2026 w
 > - **Every borough rose; the Bronx most.** The Bronx rate per entry rose 14.2% and remains the highest of any borough, about twice the subway-wide rate.
 > - **Afternoons are busiest for crime:** 3 p.m. to 7 p.m. accounts for about 26% of incidents.
 
-*Data: NYPD Complaint Data (NYC Open Data `qgea-i56i` for 2025, `5uac-w243` for 2026) and MTA Subway Hourly Ridership (data.ny.gov `5wq4-mkjj`), January 1 – September 30 of each year. Same six crime types the New York Post used: murder, rape, sex crimes, robbery, felony assault, misdemeanor assault.*
+*Data: NYPD Complaint Data on NYC Open Data — [Historic](https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Historic/qgea-i56i) (`qgea-i56i`) for 2025 and [Current Year To Date](https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Current-Year-To-Date-/5uac-w243) (`5uac-w243`) for 2026 — and [MTA Subway Hourly Ridership](https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj) (data.ny.gov `5wq4-mkjj`), January 1 – September 30 of each year. Same six crime types the New York Post used: murder, rape, sex crimes, robbery, felony assault, misdemeanor assault.*
 
 ---
 
