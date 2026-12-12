@@ -180,7 +180,7 @@ def main():
         w = csv.writer(f)
         w.writerow(["station", "borough", "lines", "crimes", "entries", "entries_per_crime", "times_subway_rate",
                     *[l.lower().replace(" ", "_") for l in MIX_LABELS], "latitude", "longitude"])
-        for s in sorted(st, key=lambda s: (-s["xr"], s["n"])):
+        for s in sorted(st, key=lambda s: (-s["c"], s["n"])):  # by count: rate alone puts 4-crime stops on top
             w.writerow([s["n"], s["b"], " ".join(lines_of(s["n"])), s["c"], s["r"],
                         round(s["per"]) if s["per"] else "", round(s["xr"], 2), *s["m"], s["y"], s["x"]])
 
