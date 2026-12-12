@@ -149,7 +149,8 @@
         '<div class="sc-stat"><span>Crimes (' + esc(OFF[off][0].toLowerCase()) + ')</span><b>' + s.k + '</b></div>' +
         '<div class="sc-stat"><span>Entries</span><b>' + fmt(s.r) + '</b></div>' +
         '<div class="sc-stat"><span>One crime per</span><b>' + (s.k ? fmt(s.per) + ' entries' : '—') + '</b></div>' +
-        '<div style="margin-top:.6rem">' + s.m.map(function (v, i) { return '<div class="sc-row"><span>' + MIXN[i] + '</span><div class="sc-bar"><i style="width:' + (v / mx * 100) + '%"></i></div><b>' + v + '</b></div>'; }).join('') + '</div>';
+        '<div style="margin-top:.6rem">' + s.m.map(function (v, i) { return i === 0 ? '' : '<div class="sc-row"><span>' + MIXN[i] + '</span><div class="sc-bar"><i style="width:' + (v / mx * 100) + '%"></i></div><b>' + v + '</b></div>'; }).join('') + '</div>' +
+        '<p class="sc-sub" style="margin-top:.6rem">Murders aren\'t shown: NYPD publishes them without station locations.</p>';
     }
     function li(s, i, val, lab, max) {
       return '<li tabindex="0" data-i="' + s.i + '"><span class="sc-n">' + (i + 1) + '</span><div><div class="sc-nm">' + esc(short(s.n)) + ' ' + linesOf(s.n).map(bul).join('') + '</div><div class="sc-meta">' + esc(s.b) + ' · ' + s.k + ' crimes · 1 per ' + fmt(s.per) + ' entries</div><div class="sc-bar"><i style="width:' + (val / max * 100).toFixed(1) + '%"></i></div></div><span class="sc-x">' + lab + '</span></li>';
