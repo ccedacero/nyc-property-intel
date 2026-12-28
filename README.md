@@ -21,6 +21,12 @@ The fastest way to try it: open **[nycpropertyintel.com/chat](https://nycpropert
 - [NYC Eviction History by Address](https://nycpropertyintel.com/nyc-eviction-history-search) — City Marshal executed evictions, 2017–present
 - [Check If You Have an Eviction on Your Record (NYC)](https://nycpropertyintel.com/nyc-eviction-record-check) — tenant-facing guide to court records, screening files, and your rights
 
+## Try it on Glama
+
+[![ccedacero/nyc-property-intel MCP server](https://glama.ai/mcp/servers/ccedacero/nyc-property-intel/badges/score.svg)](https://glama.ai/mcp/servers/ccedacero/nyc-property-intel)
+
+NYC Property Intel is listed on [Glama](https://glama.ai/mcp/servers/ccedacero/nyc-property-intel), where you can browse its tools, check its quality score, and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
+
 ## Quickstart — Claude Code / Desktop (hosted MCP)
 
 Sign up at [nycpropertyintel.com](https://nycpropertyintel.com) to get a free trial token (10 queries/day for 30 days, including up to 5 full due-diligence reports). Then:
