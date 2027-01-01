@@ -367,7 +367,7 @@
               <tr><td>Owner of record</td><td>132 WEST 169 ST HSNG (PLUTO) &mdash; HPD registration lists the head officer &amp; managing agent</td></tr>
             </tbody>
           </table>
-          <p class="lookup-sample-meta">Every answer is stamped with its data vintage. We cross-check our records field-by-field against the live city record &mdash; a recent audit matched 70,000+ records with <strong>zero contradictions</strong>.</p>
+          <p class="lookup-sample-meta">Every answer is stamped with its data vintage, and we reconcile our records field-by-field against the live city source &mdash; a recent audit cross-checked 70,000+ records and found our counts <strong>aligned with the city record</strong>.</p>
         </div>
         <p style="text-align:center; margin-top:1.5rem;">
           Free dedicated lookups:&nbsp;
@@ -645,7 +645,7 @@
           <div class="tool-card">
             <h3 class="tool-display-name">Fire Incidents (FDNY)</h3>
             <code class="tool-name-code">get_fdny_fire_incidents</code>
-            <p>Every <abbr title="Fire Department — tracks every fire, smoke condition, and emergency response">FDNY</abbr> response in the zip code &mdash; structural fires, electrical incidents, gas leaks, smoke conditions. Repeat incidents often point to aging wiring, deferred maintenance, or unsafe gas lines the seller won&rsquo;t disclose. Note: the FDNY dataset reports by zip code, not single building.</p>
+            <p>Every <abbr title="Fire Department — tracks every fire, smoke condition, and emergency response">FDNY</abbr> response across the zip code &mdash; structural fires, electrical incidents, gas leaks, smoke conditions &mdash; as a neighborhood fire/EMS signal. A high rate of structural fires in the area is worth a closer look. Note: the FDNY source dataset has no street address, so this is <strong>zip-code level, not a single-building record</strong> &mdash; read it as area context, not incidents at this specific building.</p>
             <div class="tool-sources">FDNY NFIRS &middot; NYC Open Data 8m42-w767</div>
           </div>
 
@@ -943,7 +943,7 @@ pg_restore -U nycdb -d nycdb --no-owner --jobs=4 data/nycdb.dump
         <div class="grid grid-1-wide">
           <div class="card card-personal">
             <h3>Renters &amp; Homebuyers</h3>
-            <p><strong>Know before you sign.</strong> Before you commit to a lease or put in an offer, pull the building&rsquo;s full history: housing-code violations (HPD), neighbor 311 complaints, past evictions, rent-stabilization status, and fire incidents (FDNY). See what listings typically don&rsquo;t include.</p>
+            <p><strong>Know before you sign.</strong> Before you commit to a lease or put in an offer, pull the building&rsquo;s full history: housing-code violations (HPD), neighbor 311 complaints, past evictions, rent-stabilization status, and zip-area fire/EMS activity (FDNY). See what listings typically don&rsquo;t include.</p>
           </div>
         </div>
       </div>

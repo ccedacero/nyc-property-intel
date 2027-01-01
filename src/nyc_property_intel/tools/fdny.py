@@ -160,15 +160,17 @@ async def get_fdny_fire_incidents(
     since_year: int | None = None,
     limit: int = 20,
 ) -> dict[str, Any]:
-    """Get FDNY fire and emergency incident history for a property address.
+    """Get FDNY fire/EMS incident history for a property's ZIP code area.
 
     Queries the local FDNY incident database (NYC Open Data dataset 8m42-w767).
     Returns fire incidents, structural fires, EMS responses, and other emergency
-    calls associated with a property's zip code and borough. Falls back to the
-    Socrata API for finer-grained address matching if local table unavailable.
+    calls for the property's ZIP code + borough. IMPORTANT: this is ZIP-level, not
+    building-level — the source dataset has no street address, so results are all
+    incidents in the ZIP, NOT just at the given property. Never attribute a
+    specific incident to the building; report it as ZIP-area fire/EMS activity.
 
-    Use this to identify fire history, structural fire risk, repeated emergency
-    responses, or patterns of emergency calls at a property's location.
+    Use this to gauge ZIP-area fire/EMS activity and structural-fire frequency —
+    a neighborhood signal, not a building-specific fire record.
 
     Provide either `address` OR `bbl` (not both). If BBL is given, the tool
     resolves it to a zip code before querying.
@@ -254,16 +256,21 @@ async def get_fdny_fire_incidents(
                 limit,
             )
             return {
-                "address_queried": resolved_address,
+                "property_queried": (address if address else f"BBL {bbl}"),
                 "bbl": bbl,
                 "zip_code": zip_code,
+                "scope": "zipcode",
                 "total_returned": len(incidents),
                 "summary": _summarize_local(incidents),
                 "incidents": [dict(i) for i in incidents],
                 "data_source": "FDNY Fire Incident Reporting System — local DB (NYC Open Data 8m42-w767)",
                 "data_note": (
-                    "Local bulk dataset. Results filtered by zip code + borough — "
-                    "includes all incidents in the zip, not just at this specific address."
+                    f"ZIP-LEVEL DATA — NOT building-specific. The FDNY source dataset "
+                    f"(8m42-w767) has no street-address field; it is keyed only to ZIP "
+                    f"code + borough. Every incident below occurred somewhere in ZIP "
+                    f"{zip_code}, not necessarily at this property. Do NOT attribute any "
+                    f"specific incident to this building or address — describe them as "
+                    f"fire/EMS activity across the ZIP area."
                 ),
             }
         except asyncpg.UndefinedTableError:
@@ -290,15 +297,19 @@ async def get_fdny_fire_incidents(
         raise ToolError(str(exc)) from exc
 
     return {
-        "address_queried": resolved_address,
+        "property_queried": (address if address else f"BBL {bbl}"),
         "bbl": bbl,
         "zip_code": zip_code,
+        "scope": "zipcode",
         "total_returned": len(incidents_raw),
         "summary": _summarize_local(incidents_raw),
         "incidents": incidents_raw,
         "data_source": "FDNY Fire Incident Reporting System via Socrata API (8m42-w767)",
         "data_note": (
-            "Socrata API fallback. The FDNY dataset has no street address field — "
-            "results are filtered by zip code and/or borough, not exact address."
+            f"ZIP-LEVEL DATA — NOT building-specific. The FDNY source dataset "
+            f"(8m42-w767) has no street-address field — results are filtered by ZIP "
+            f"code and/or borough, never exact address. These incidents occurred across "
+            f"ZIP {zip_code or '(borough-wide)'}, not necessarily at this property. Do "
+            f"NOT attribute any specific incident to this building."
         ),
     }
