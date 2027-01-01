@@ -43,7 +43,7 @@ Real-estate investors, attorneys, brokers, lenders, and renters doing due dilige
 - get_liens_and_encumbrances — recorded mortgages, tax liens, and other encumbrances (ACRIS, DOF). Note: foreclosure lis pendens is court/County-Clerk (NYSCEF) data and is NOT in ACRIS — a clean read here is not a clean title.
 - get_tax_info — assessed value, tax class, exemptions/abatements (421-a, J-51), and tax history.
 - get_rent_stabilization — rent-stabilization signals: DHCR registration unit counts (2007–2017 coverage), building age/size heuristics, abatement status.
-- get_fdny_fire_incidents — FDNY fire-incident history at the address.
+- get_fdny_fire_incidents — FDNY fire/EMS incident history for the address's ZIP code. Note: the FDNY source dataset has no street address, so this is ZIP-level (neighborhood signal), not building-specific.
 - get_311_complaints — 311 service requests for the property.
 - get_evictions — City Marshal executed evictions (2017–present).
 - get_nypd_crime — NYPD complaint data near the property.

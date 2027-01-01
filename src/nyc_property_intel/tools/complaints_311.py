@@ -208,7 +208,6 @@ async def get_311_complaints(
     street_name = ""
     resolved_address: str | None = None
     data_source = "NYC 311 Service Requests — local DB (NYC Open Data erm2-nwe9)"
-    data_note = "Local bulk dataset. Address matching is approximate."
 
     # ── BBL path: direct lookup ───────────────────────────────────────
     if bbl:
@@ -237,11 +236,12 @@ async def get_311_complaints(
             return {
                 "address_queried": bbl_address_label,
                 "bbl": bbl,
+                "match": "bbl_exact",
                 "total_returned": len(complaints),
                 "summary": _summarize(complaints),
                 "complaints": [dict(c) for c in complaints],
                 "data_source": data_source,
-                "data_note": data_note,
+                "data_note": "Matched by BBL — exact building match (local bulk dataset).",
             }
         except asyncpg.UndefinedTableError:
             logger.info("nyc_311_complaints not found — falling back to Socrata")
@@ -294,11 +294,12 @@ async def get_311_complaints(
                 return {
                     "address_queried": resolved_address,
                     "bbl": bbl,
+                    "match": "bbl_exact",
                     "total_returned": len(complaints),
                     "summary": _summarize(complaints),
                     "complaints": [dict(c) for c in complaints],
                     "data_source": data_source,
-                    "data_note": data_note,
+                    "data_note": "Matched by BBL — exact building match (local bulk dataset).",
                 }
         except asyncpg.UndefinedTableError:
             pass
@@ -316,11 +317,16 @@ async def get_311_complaints(
         return {
             "address_queried": resolved_address,
             "bbl": bbl,
+            "match": "address_approx",
             "total_returned": len(complaints),
             "summary": _summarize(complaints),
             "complaints": [dict(c) for c in complaints],
             "data_source": data_source,
-            "data_note": data_note,
+            "data_note": (
+                "Matched by address text search — APPROXIMATE. The address could not be "
+                "resolved to a BBL, so this is a street/house-number text match that may "
+                "include nearby addresses on the same street. Treat counts as indicative."
+            ),
         }
     except asyncpg.UndefinedTableError:
         logger.info("nyc_311_complaints not found — falling back to Socrata")
@@ -342,9 +348,13 @@ async def get_311_complaints(
     return {
         "address_queried": resolved_address,
         "bbl": bbl,
+        "match": "address_approx",
         "total_returned": len(complaints_raw),
         "summary": _summarize(complaints_raw),
         "complaints": complaints_raw,
         "data_source": "NYC 311 Service Requests via Socrata API (erm2-nwe9)",
-        "data_note": "Real-time via Socrata API (local table unavailable).",
+        "data_note": (
+            "Real-time via Socrata API (local table unavailable). Approximate address "
+            "text match — may include nearby addresses on the same street."
+        ),
     }
