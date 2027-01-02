@@ -76,6 +76,13 @@ says: "full DD", "full report", "due diligence", "comprehensive",
    - `get_property_issues`  — HPD + DOB violations, open vs. closed, severity, penalty amounts
    - `get_property_history` — DOF sales history, ACRIS deed transfers, ownership changes
    - `search_comps`         — comparable sales in the same zip code, neighborhood stats
+   - `get_nys_dos_entity`   — when the owner of record is an LLC/corp, match it to
+     the NY State business-entity record (legal name, DOS ID, status, registered
+     agent, service-of-process address). Surface the returned `data_note`
+     verbatim: this is the ENTITY of record, NOT the human/beneficial owner (NY
+     does not publish LLC members). Assert a single entity ONLY when the result's
+     match_confidence is HIGH; otherwise present the candidate_entities as
+     possibilities to verify, never as "the owner."
 
 3. **Get the full picture — always use ALL of these together:**
    When a user asks for a full due diligence report, run ALL of the following

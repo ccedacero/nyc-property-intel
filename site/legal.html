@@ -129,6 +129,26 @@
           in connection with real property transactions.
         </p>
 
+        <h3>4a. Business-Entity (NY DOS) Data</h3>
+        <p>
+          The business-entity feature (<code>get_nys_dos_entity</code>) displays public
+          business-entity registration records published by the New York State Department
+          of State, Division of Corporations. These records show the <strong>registered
+          entity of record</strong> &mdash; legal name, DOS ID, entity type, status,
+          jurisdiction, filing date, registered agent, service-of-process address, and any
+          officer or principal office named in the filing. They do <strong>not</strong>
+          identify the human beneficial owner of the entity: federal (FinCEN) and New York
+          State beneficial-ownership data are maintained in confidential, non-public
+          databases, and this tool neither accesses nor displays them. A registered agent
+          or filed officer may be an attorney or service agent and is not necessarily an
+          owner. The entity is matched to a building by owner name; matches are not
+          guaranteed to be correct, and where a name is ambiguous the tool returns multiple
+          candidate entities without asserting any single one. You must verify any record
+          against the source (apps.dos.ny.gov) before relying on it. This feature is
+          provided for informational purposes only and is not legal advice, a title search,
+          or a substitute for counsel.
+        </p>
+
         <h3>5. Data Accuracy and Currency</h3>
         <p>
           All data is sourced from NYC public records and is not independently verified.
@@ -280,6 +300,15 @@
           property is inaccurate, please file a correction with the relevant city agency
           (ACRIS, DOF, HPD, or DOB). NYC Property Intel reflects the data as published
           by these agencies.
+        </p>
+        <p>
+          Business-entity records displayed for an owning LLC or corporation are sourced
+          from the New York State Department of State&rsquo;s public Corporation &amp;
+          Business Entity Database, provided under NY Open Data terms. NYC Property Intel
+          reflects those records as published by the State; corrections are filed with the
+          NY Department of State. These records identify the registered entity of record
+          and its filed agent or officer &mdash; not the confidential beneficial owner,
+          which New York and federal law keep non-public.
         </p>
 
         <h3>Data Retention</h3>

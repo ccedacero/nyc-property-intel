@@ -278,10 +278,14 @@ def _data_note(decision: _Decision, names_checked: list[str]) -> str:
     never the human/beneficial owner, and anything short of HIGH is unverified.
     """
     boundary = (
-        "NY State does not publish the members or managers of an LLC, so this "
-        "does NOT identify the person or 'beneficial owner' behind the entity — "
-        "only the registered entity of record. Confirm any entity directly on "
-        "the NY DOS public registry at apps.dos.ny.gov."
+        "Source: NY DOS public business-entity records (NY Open Data n9v6-gdp6, "
+        "~4.3M active entities, refreshed monthly), matched to this building by "
+        "owner name — not by a DOS-to-building key. NY State does not publish the "
+        "members or managers of an LLC, so this does NOT identify the person or "
+        "'beneficial owner' behind the entity — only the registered entity of "
+        "record. A registered agent or filed officer may be an attorney or service "
+        "agent, not the owner. Confirm any entity directly on the NY DOS public "
+        "registry at apps.dos.ny.gov."
     )
     c = decision.confidence
     if c == "HIGH":

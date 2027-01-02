@@ -548,9 +548,9 @@
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <section class="section" id="tools">
       <div class="container">
-        <h2>18 Tools, 20+ NYC Datasets</h2>
+        <h2>19 Tools, 20+ NYC Datasets</h2>
         <p class="section-intro">
-          NYC Property Intel queries 20+ official NYC datasets across 9 city agencies through 18 AI tools, from a single address or BBL.
+          NYC Property Intel queries 20+ official NYC datasets across 9 city agencies through 19 AI tools, from a single address or BBL.
           Each tool queries one or more official NYC public datasets. Building and property records only &mdash; no demographics, no tenant screening.
         </p>
 
@@ -595,6 +595,13 @@
             <code class="tool-name-code">get_hpd_registration</code>
             <p>Who&rsquo;s legally on the hook for this building? Pulls the HPD registration: managing agent, head officer, owner contact, registration status. Expired or missing registrations are themselves a violation &mdash; and usually mean a building run off the books.</p>
             <div class="tool-sources">HPD Registrations</div>
+          </div>
+
+          <div class="tool-card">
+            <h3 class="tool-display-name">LLC / Entity Record</h3>
+            <code class="tool-name-code">get_nys_dos_entity</code>
+            <p>When the owner of record is just &ldquo;175 W 76th St LLC,&rdquo; this matches that owner to its official New York State business-entity registration: legal name, DOS ID, entity type, status, jurisdiction, filing date, registered agent, and the service-of-process address on file. The entity of record and where it can be served &mdash; <strong>not</strong> the confidential beneficial owner (NY does not publish LLC members; where the owner name is ambiguous, all candidate entities are shown and none asserted). Requires a free account; a few lookups/day on the free tier, unlimited on Pro.</p>
+            <div class="tool-sources">NY Dept. of State &mdash; Active Corporations (NY Open Data n9v6-gdp6)</div>
           </div>
 
           <div class="tool-card">

@@ -912,6 +912,7 @@
       get_evictions: "Checking eviction records…",
       get_dob_complaints: "Checking DOB complaints…",
       get_nypd_crime: "Checking crime data…",
+      get_nys_dos_entity: "Matching the owning LLC to its NY State entity record…",
       analyze_property: "Running full analysis…",
     };
     return map[name] || `Querying ${name.replace(/_/g, " ")}…`;

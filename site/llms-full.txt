@@ -1,8 +1,8 @@
 # NYC Property Intel — Full Reference
 
-> Updated: 2026-08-09
+> Updated: 2027-01-01
 
-Free, open-source NYC real-estate due-diligence tool. Ask about any New York City property (by street address or 10-digit BBL) in plain English and get structured public-record intelligence — violations, sales history, liens, permits, ownership, rent-stabilization signals, evictions, fire incidents, crime data, and more — pulled from 20+ official New York City datasets across 9 city agencies via 18 AI tools. Available as a free web chat (no install) and as an MCP (Model Context Protocol) server for Claude and other AI assistants. Informational only — not legal, financial, or appraisal advice.
+Free, open-source NYC real-estate due-diligence tool. Ask about any New York City property (by street address or 10-digit BBL) in plain English and get structured public-record intelligence — violations, sales history, liens, permits, ownership, rent-stabilization signals, evictions, fire incidents, crime data, and more — pulled from 20+ official New York City datasets across 9 city agencies via 19 AI tools. Available as a free web chat (no install) and as an MCP (Model Context Protocol) server for Claude and other AI assistants. Informational only — not legal, financial, or appraisal advice.
 
 ## Who it's for
 
@@ -19,17 +19,17 @@ Real-estate investors, attorneys, brokers, lenders, and renters doing due dilige
 
 ## Key pages
 
-- Home — https://nycpropertyintel.com/ : product overview, the 18 tools, the 20+ datasets across 9 city agencies, MCP setup, FAQ.
+- Home — https://nycpropertyintel.com/ : product overview, the 19 tools, the 20+ datasets across 9 city agencies, MCP setup, FAQ.
 - Property Lookup (web chat) — https://nycpropertyintel.com/chat : the interactive tool.
 - NYC Property Due Diligence Guide — https://nycpropertyintel.com/nyc-property-due-diligence : the complete pre-offer checklist across 20+ city systems — DOB/ECB/HPD violations, ACRIS/DOF/ECB liens and encumbrances, rent-stabilization and overcharge risk, Certificate of Occupancy and illegal units, Local Law 11/FISP facade and Local Law 97 carbon compliance costs, tenant/eviction/litigation history, and special situations (1031 exchanges, out-of-state buyers, foreclosure auctions). Explains what the tool does NOT replace: a title search, an official DHCR rent history, and a physical inspection.
 - NYC Eviction History Search by Address — https://nycpropertyintel.com/nyc-eviction-history-search : how to check a building's executed-eviction history (City Marshal evictions, NYC Open Data 6z8x-wfk4, 2017–present) by address or BBL as an investor distress signal. Covers executed evictions only — housing-court filings live in the OCA docket, which is not ingested.
 - NYC HPD Violations Lookup — https://nycpropertyintel.com/hpd-violations : Housing Maintenance Code violations by address — Class A (non-hazardous), B (hazardous), C (immediately hazardous) breakdown, open vs. closed status, Emergency Repair Program exposure, and why violations transfer with the deed.
 - NYC DOB & ECB Violations Lookup — https://nycpropertyintel.com/dob-violations : DOB violations (BIS + DOB NOW) and ECB/OATH violations with penalty balances; explains Local Law 153 of 2017 tax-lien conversion of unpaid ECB judgments and the resolved-in-DOB-but-unpaid-at-OATH trap.
-- NYC Property Owner Lookup — https://nycpropertyintel.com/property-owner-lookup : owner of record (PLUTO), deed history (ACRIS, back to 1966), and HPD registration contacts (head officer, managing agent) — the public record that usually puts human names behind an LLC.
+- NYC Property Owner Lookup — https://nycpropertyintel.com/property-owner-lookup : owner of record (PLUTO), deed history (ACRIS, back to 1966), HPD registration contacts (head officer, managing agent), and the owning LLC/corp's NY State business-entity record (legal name, DOS ID, status, registered agent & service-of-process address of record) — the entity of record, not the confidential beneficial owner.
 - Legal, Privacy & Fair Housing — https://nycpropertyintel.com/legal : terms, privacy, data attribution, fair-housing compliance statement.
 - Source code — https://github.com/ccedacero/nyc-property-intel : MIT license; self-hosting and MCP setup instructions.
 
-## The 18 tools
+## The 19 tools
 
 - lookup_property — resolve an address or BBL to the canonical property record: owner, zoning, lot dimensions, tax class, building class, year built. The entry point for every other tool.
 - analyze_property — the full due-diligence report: runs the risk-relevant checks for one BBL and returns a normalized narrative report (saved as a shareable permalink on the web).
@@ -49,6 +49,7 @@ Real-estate investors, attorneys, brokers, lenders, and renters doing due dilige
 - get_nypd_crime — NYPD complaint data near the property.
 - search_comps — comparable recent sales nearby (by BBL or zip).
 - search_neighborhood_stats — neighborhood-level aggregates (sales, pricing).
+- get_nys_dos_entity — match a building's owner of record (from PLUTO/ACRIS/HPD) to the owning LLC/corp's public NY State business-entity record: legal name, DOS ID, entity type, status, jurisdiction, filing date, registered agent, and service-of-process address of record. The entity of record and its filed contacts — NOT the confidential human beneficial owner. Matched by normalized owner name; where a name is ambiguous, all candidate entities are returned and none asserted. Requires a free account (anon blocked); a small daily cap on the free tier, unlimited on Pro.
 
 ## Data sources (20+ datasets, 9 city agencies)
 
@@ -61,6 +62,7 @@ PLUTO and PAD (Dept. of City Planning), GeoClient address resolution, HPD violat
 - Rent-stabilization unit counts cover 2007–2017 (pre-HSTPA); for current status request an official DHCR rent history.
 - Eviction data = executed City Marshal evictions (2017–present), not housing-court filings.
 - DOB job-filing (dobjobs) data shows ~33% drift vs. Socrata for historical rows — an accepted, disclosed limitation.
+- NY DOS entity data (get_nys_dos_entity) shows the registered business entity and its filed agent/officer of record — NOT the human beneficial owner. New York does not publish an LLC's members or managers; the federal (FinCEN) and NY State beneficial-ownership registries are confidential and law-enforcement-only. Never describe a registered agent or filed officer as "the owner" — it may be an attorney or service agent. The owner-to-entity match is by name, so it is not guaranteed; where ambiguous, candidates are returned without asserting one.
 - It does not estimate or appraise property values.
 - Not for tenant screening, tenant-quality assessment, or any use that violates the Fair Housing Act or New York State/City Human Rights Laws — the data describes buildings and owners, not tenants.
 

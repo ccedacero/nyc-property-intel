@@ -6,7 +6,7 @@
 
 ## Key pages
 
-- [Home](https://nycpropertyintel.com/): What it does, the 18 tools, the 20+ datasets across 9 city agencies, and FAQ.
+- [Home](https://nycpropertyintel.com/): What it does, the 19 tools, the 20+ datasets across 9 city agencies, and FAQ.
 - [Property Lookup (web chat)](https://nycpropertyintel.com/chat): Free interactive lookup — no install required. First 3 queries free with no signup; 10 queries/day with a free account (30-day trial token).
 - [NYC HPD Violations Lookup](https://nycpropertyintel.com/hpd-violations): Look up any building's HPD Housing Maintenance Code violations by address — Class A/B/C breakdown, open vs. closed status, and why Class C counts matter to renters and buyers.
 - [NYC DOB & ECB Violations Lookup](https://nycpropertyintel.com/dob-violations): Look up DOB and ECB/OATH violations by address — open violations, outstanding ECB penalty balances, and Local Law 153 tax-lien risk from unpaid judgments.
@@ -28,9 +28,9 @@
 
 NYC Property Intel answers due-diligence questions about NYC buildings for investors, attorneys, brokers, and renters. Give it an address or a BBL (Borough-Block-Lot) and it returns data sourced from NYC Open Data and city agencies. It does not estimate or appraise property values.
 
-## Tools (18)
+## Tools (19)
 
-lookup_property, get_property_issues, get_property_history, get_hpd_complaints, get_hpd_litigations, get_hpd_registration, get_building_permits, get_dob_complaints, get_liens_and_encumbrances, get_tax_info, get_rent_stabilization, get_fdny_fire_incidents, get_311_complaints, get_evictions, get_nypd_crime, search_comps, search_neighborhood_stats, analyze_property (full due-diligence report).
+lookup_property, get_property_issues, get_property_history, get_hpd_complaints, get_hpd_litigations, get_hpd_registration, get_building_permits, get_dob_complaints, get_liens_and_encumbrances, get_tax_info, get_rent_stabilization, get_fdny_fire_incidents, get_311_complaints, get_evictions, get_nypd_crime, search_comps, search_neighborhood_stats, get_nys_dos_entity (owning LLC/corp's NY State business-entity record — entity of record, not the beneficial owner; free account required), analyze_property (full due-diligence report).
 
 ## Building alerts
 
