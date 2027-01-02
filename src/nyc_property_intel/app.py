@@ -83,6 +83,13 @@ says: "full DD", "full report", "due diligence", "comprehensive",
      does not publish LLC members). Assert a single entity ONLY when the result's
      match_confidence is HIGH; otherwise present the candidate_entities as
      possibilities to verify, never as "the owner."
+     FORMAT the result like the property-profile card: a compact Markdown table
+     with **Field | Value** columns — Entity Name, DOS ID, Entity Type, Status,
+     Filing Date, County, Registered Agent, Process Address — for the asserted
+     entity (HIGH), or one short table per candidate (MEDIUM_HIGH / MEDIUM / LOW,
+     clearly labeled "possible match — verify"). Then print the `data_note` as an
+     italic line beneath the table. For NONE, state plainly that no NY State
+     entity matched and why (per the data_note); do not show an empty table.
 
 3. **Get the full picture — always use ALL of these together:**
    When a user asks for a full due diligence report, run ALL of the following

@@ -167,7 +167,7 @@
     localStorage.setItem(TRIAL_COUNT_KEY, "0");
     updateAuthUI();
     updateCounter();
-    appendSystemMessage("You're in. 10 queries per day, including up to 5 full due-diligence reports. Start with an address below.");
+    appendSystemMessage("You're in. 6 queries per day, including up to 2 full due-diligence reports. Start with an address below.");
   }
 
   /* ── Magic link activation ────────────────────────────────────────── */
@@ -414,10 +414,10 @@
     gate.setAttribute("role", "region");
     gate.setAttribute("aria-label", "Email signup gate");
     gate.innerHTML = `
-      <p class="chat-gate-heading">Continue with 10 free queries/day</p>
+      <p class="chat-gate-heading">Continue with 6 free queries/day</p>
       <p class="chat-gate-sub">
-        Get <strong>10 queries/day free for 30 days</strong> — including up to
-        5 full due-diligence reports. No credit card. Drop your email and keep going — no link to click.
+        Get <strong>6 queries/day free for 30 days</strong> — including up to
+        2 full due-diligence reports. No credit card. Drop your email and keep going — no link to click.
       </p>
       <form class="chat-gate-form" id="gate-form" novalidate>
         <input
@@ -490,7 +490,7 @@
             <p class="chat-gate-heading">Check your inbox.</p>
             <p class="chat-gate-sub">
               Looks like you've signed up before — we sent a fresh activation link to
-              <strong>${escapeHtml(email)}</strong>. Click it to continue with 10 queries/day.
+              <strong>${escapeHtml(email)}</strong>. Click it to continue with 6 queries/day.
             </p>
           `;
           if (typeof posthog !== "undefined") posthog.capture("chat_signup", { email, instant: false });
@@ -810,16 +810,16 @@
         freeCounter.innerHTML = `<span>${remaining}</span> of ${TRIAL_LIMIT} queries left today`;
       }
     } else if (authState === "gate") {
-      freeCounter.innerHTML = "Free limit reached — sign up for 10/day free";
+      freeCounter.innerHTML = "Free limit reached — sign up for 6/day free";
     } else {
       const used = queryCount;
       const remaining = Math.max(0, FREE_LIMIT - used);
       if (used === 0) {
         freeCounter.innerHTML = `<span>${FREE_LIMIT}</span> free queries — no signup required`;
       } else if (remaining === 1) {
-        freeCounter.innerHTML = `<span>${remaining}</span> query left — sign up for 10/day free`;
+        freeCounter.innerHTML = `<span>${remaining}</span> query left — sign up for 6/day free`;
       } else {
-        freeCounter.innerHTML = `<span>${remaining}</span> of ${FREE_LIMIT} free queries left — sign up for 10/day free`;
+        freeCounter.innerHTML = `<span>${remaining}</span> of ${FREE_LIMIT} free queries left — sign up for 6/day free`;
       }
     }
   }

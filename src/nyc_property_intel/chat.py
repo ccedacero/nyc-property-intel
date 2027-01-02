@@ -1542,7 +1542,7 @@ def make_chat_handlers(auth: TokenAuth):
                             # cookie counter (the gate then silently leaks budget).
                             break
                         if not token_info and anon_analyze_used:
-                            yield f"data: {json.dumps({'type': 'text_delta', 'text': '\n\n**Full due-diligence reports require a free account.** Sign up below to get 10 queries/day including up to 5 full analysis reports — no credit card required.'})}\n\n"
+                            yield f"data: {json.dumps({'type': 'text_delta', 'text': '\n\n**Full due-diligence reports require a free account.** Sign up below to get 6 queries/day including up to 2 full analysis reports — no credit card required.'})}\n\n"
                             yield f"data: {json.dumps({'type': 'done'})}\n\n"
                             # Break (not return) so the blocked 2nd full-DD still
                             # records an anon_chat_queries row below — otherwise it
