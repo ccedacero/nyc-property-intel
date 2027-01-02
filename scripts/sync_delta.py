@@ -52,6 +52,12 @@ class DatasetCfg:
     # row_enricher: per-row transform applied after key-normalization and before
     #   upsert, to populate locally-derived columns (e.g. normalized_name).
     row_enricher: Callable[[dict], dict] | None = None
+    # keyset_col: Socrata source column to seek-paginate the backfill on, instead
+    #   of $offset. MUST be unique and have a total sort order (e.g. a primary
+    #   key). Deep $offset makes the source sort-and-skip N rows per page, which
+    #   data.ny.gov 500s on past ~1.6M rows; keyset pages ($where col > last,
+    #   $order col ASC) are PK index range scans that stay cheap at any depth.
+    keyset_col: str | None = None
 
 
 def _normalize_socrata_keys(row: dict, column_map: dict[str, str] | None = None) -> dict:
@@ -630,11 +636,13 @@ DATASETS: dict[str, DatasetCfg] = {
     # NY State Dept of State business-entity registry (data.ny.gov). 4.31M rows,
     # no modified-date column → monthly FULL refresh (full_refresh=True), UPSERT
     # on dos_id. normalized_* columns populated at load via _enrich_nys_dos.
+    # Keyset-paginated on dos_id (unique PK): data.ny.gov 500s on deep $offset
+    # past ~1.6M rows, so $offset backfill cannot complete this dataset.
     "nys_dos_entities": DatasetCfg(
         key="nys_dos_entities", socrata_id="n9v6-gdp6", table="nys_dos_entities",
         domain="data.ny.gov",
         cursor_col="initial_dos_filing_date", pk_cols=("dos_id",), tier=3,
-        full_refresh=True,
+        full_refresh=True, keyset_col="dos_id",
         column_map=_NYS_DOS_COLUMN_MAP,
         row_enricher=_enrich_nys_dos,
     ),
@@ -674,10 +682,16 @@ async def fetch_page(
     column_map: dict[str, str] | None = None,
     use_offset_with_where: bool = False,
     domain: str = "data.cityofnewyork.us",
+    keyset_col: str | None = None,
+    keyset_value: str | None = None,
 ) -> list[dict]:
     """Fetch one page; retry with exp backoff. Raises on permanent failure.
 
-    Three modes:
+    Four modes:
+      - Keyset backfill (keyset_col set): $order keyset_col ASC, seek past the
+        last value via $where keyset_col > keyset_value. No $offset, so each
+        page is an index range scan that stays cheap at any depth. Used where
+        deep $offset 500s (data.ny.gov). Requires a unique keyset_col.
       - Backfill (cursor_value is None): paginate by $offset, no $where.
       - Incremental (cursor_value set): use $where on cursor_col, advance via
         the page max each iteration. Requires the source to be indexed on
@@ -688,11 +702,13 @@ async def fetch_page(
         where every row in a monthly batch shares one date).
     """
     url = f"https://{domain}/resource/{socrata_id}.json"
-    params: dict[str, str | int] = {
-        "$limit": PAGE_SIZE,
-        "$order": f"{cursor_col} ASC",
-    }
-    if cursor_value:
+    params: dict[str, str | int] = {"$limit": PAGE_SIZE}
+    if keyset_col is not None:
+        params["$order"] = f"{keyset_col} ASC"
+        if keyset_value is not None:
+            params["$where"] = f"{keyset_col} > '{keyset_value}'"
+    elif cursor_value:
+        params["$order"] = f"{cursor_col} ASC"
         # Normalize: PG-formatted timestamps ('2026-04-06 00:00:00') need to
         # become ISO-8601 ('2026-04-06T00:00:00') for SoQL.
         normalized = cursor_value.replace(" ", "T", 1)
@@ -700,6 +716,7 @@ async def fetch_page(
         if use_offset_with_where:
             params["$offset"] = offset
     else:
+        params["$order"] = f"{cursor_col} ASC"
         params["$offset"] = offset
 
     for attempt, wait in enumerate([0, *RETRY_BACKOFF_SEC]):
@@ -1023,6 +1040,11 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
         page_num = 0
         offset = 0
         max_cursor_seen: str | None = cursor_value
+        # Keyset backfill seeks past the last row's key each page (no $offset).
+        # Always starts from None so a full_refresh run re-pulls every row (to
+        # catch amendments) and UPSERTs; a crash just redoes cheap PK scans.
+        use_keyset = cfg.keyset_col is not None and is_backfill
+        keyset_last: str | None = None
 
         while True:
             page_num += 1
@@ -1036,6 +1058,8 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
                     column_map=cfg.column_map,
                     use_offset_with_where=is_refresh,
                     domain=cfg.domain,
+                    keyset_col=cfg.keyset_col if use_keyset else None,
+                    keyset_value=keyset_last if use_keyset else None,
                 )
             except Exception as e:
                 logger.exception("fatal fetch error on page %d", page_num)
@@ -1050,6 +1074,11 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
 
             if cfg.row_enricher is not None:
                 rows = [cfg.row_enricher(r) for r in rows]
+
+            if use_keyset:
+                # Rows arrive ordered by keyset_col ASC, so the last row holds
+                # the page's max key — seek past it on the next page.
+                keyset_last = rows[-1][cfg.keyset_col]
 
             page_max = max(
                 (_normalize_cursor_date(r[cfg.cursor_col]) for r in rows
