@@ -58,6 +58,10 @@ class DatasetCfg:
     #   data.ny.gov 500s on past ~1.6M rows; keyset pages ($where col > last,
     #   $order col ASC) are PK index range scans that stay cheap at any depth.
     keyset_col: str | None = None
+    # post_load_sql: statements run (outside a transaction, each best-effort)
+    # after a successful non-dry-run load — e.g. refreshing a derived
+    # materialized view so it tracks the freshly-loaded base table.
+    post_load_sql: tuple[str, ...] = ()
 
 
 def _normalize_socrata_keys(row: dict, column_map: dict[str, str] | None = None) -> dict:
@@ -645,6 +649,8 @@ DATASETS: dict[str, DatasetCfg] = {
         full_refresh=True, keyset_col="dos_id",
         column_map=_NYS_DOS_COLUMN_MAP,
         row_enricher=_enrich_nys_dos,
+        # Keep the genericness stoplist in step with the freshly-reloaded table.
+        post_load_sql=("REFRESH MATERIALIZED VIEW CONCURRENTLY nys_dos_name_stoplist;",),
     ),
 }
 
@@ -1148,6 +1154,19 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
                     cursor_value=final_cursor,
                     expected_rows=expected, actual_rows=actual, success=True,
                 )
+
+        # Post-load maintenance (e.g. REFRESH MATERIALIZED VIEW CONCURRENTLY for
+        # a derived view). Each statement runs on its own connection outside a
+        # transaction (CONCURRENTLY forbids running inside one) and is
+        # best-effort — a failure here must not fail an otherwise-good load.
+        if not dry_run and cfg.post_load_sql:
+            for stmt in cfg.post_load_sql:
+                try:
+                    async with pool.acquire() as conn:
+                        await conn.execute(stmt)
+                    logger.info("post-load SQL ok: %s", stmt.strip().split(chr(10))[0][:80])
+                except Exception as e:
+                    logger.warning("post-load SQL failed (%s…): %s", stmt.strip()[:40], e)
 
         if expected and expected > 0 and actual < expected:
             missing_pct = (expected - actual) / expected * 100
