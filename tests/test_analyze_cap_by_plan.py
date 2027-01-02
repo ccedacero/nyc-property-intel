@@ -84,12 +84,12 @@ async def _six_analyze_starts(_messages: Any, owner_token_hash: Any = None):
 
 
 async def _run_chat(auth: MagicMock) -> tuple[str, int]:
-    """Drive the chat handler; return (full stream text, _count_analyze_today call count)."""
+    """Drive the chat handler; return (full stream text, _count_tool_today call count)."""
     _, _, chat_handler, _ = make_chat_handlers(auth)
     chat_module._ip_buckets.clear()
     with patch.object(chat_module, "_get_anthropic_tools", return_value=[]), \
          patch.object(chat_module, "_agentic_stream", _six_analyze_starts), \
-         patch.object(chat_module, "_count_analyze_today", AsyncMock(return_value=0)) as cnt:
+         patch.object(chat_module, "_count_tool_today", AsyncMock(return_value=0)) as cnt:
         response = await chat_handler(_chat_request("nyprop_xtoken"))
         body = b""
         async for chunk in response.body_iterator:
