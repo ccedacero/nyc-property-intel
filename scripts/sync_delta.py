@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import dataclasses
+import json
 import logging
 import os
 import sys
@@ -718,6 +719,11 @@ async def fetch_page(
                 continue
             raise
         except (httpx.ReadError, httpx.ReadTimeout, httpx.ConnectError, httpx.RemoteProtocolError):
+            continue
+        except json.JSONDecodeError:
+            # Flaky Socrata hosts (observed on data.ny.gov at deep $offset) can
+            # return HTTP 200 with a truncated/corrupt body. Treat as transient.
+            logger.warning("malformed JSON body (HTTP 200) — retrying")
             continue
     raise RuntimeError(f"giving up after {len(RETRY_BACKOFF_SEC)} retries on {socrata_id}")
 
