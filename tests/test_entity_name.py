@@ -1,7 +1,7 @@
 """Unit tests for the shared entity-name normalizer (no DB).
 
 Cases are driven by the prod-verified HPD/ACRIS/PLUTO pairs in
-docs/nydos-build-spec-2027-01.md §0.2. The load-bearing property is
+docs/internal/nydos-build-spec-2027-01.md §0.2. The load-bearing property is
 *equivalence*: the two sides of a real pair must normalize to identical text,
 because that normalized string is the name→name join key against NY DOS.
 """

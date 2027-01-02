@@ -320,7 +320,7 @@ def make_webhook_handler(auth: TokenAuth):
         # Logging the email + UA gives us the data we need to decide when it's
         # safe to delete this route entirely. PostHog property names are kept
         # short and stable so signup_dashboard / future SQL can group on them.
-        # See docs/signup-rebuild-plan-2026-05-06.md §C.
+        # See docs/internal/signup-rebuild-plan-2026-05-06.md §C.
         ph_capture(
             email,
             "signup_via_legacy_webhook",

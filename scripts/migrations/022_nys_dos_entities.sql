@@ -1,6 +1,6 @@
 -- 022: NY DOS business-entity registry (NY Open Data n9v6-gdp6, data.ny.gov)
 -- Backs the owner → NY State entity feature (get_nys_dos_entity).
--- See docs/nydos-build-spec-2027-01.md.
+-- See docs/internal/nydos-build-spec-2027-01.md.
 --
 -- Load path: scripts/sync_delta.py nys_dos_entities (tier 3, monthly full
 -- refresh). normalized_name/core/suffix_class/normalizer_ver are populated at

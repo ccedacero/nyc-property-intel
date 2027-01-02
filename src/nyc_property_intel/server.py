@@ -446,7 +446,7 @@ def main() -> None:
         webhook_handler = make_webhook_handler(auth)
         signup_handler, activate_handler, chat_handler, reports_mine_handler = make_chat_handlers(auth)
         # Public website signup endpoint — replaces the direct-to-Loops
-        # form ID. See docs/signup-rebuild-plan-2026-05-06.md.
+        # form ID. See docs/internal/signup-rebuild-plan-2026-05-06.md.
         api_signup_handler = make_signup_endpoint_handler(auth)
         allowed_origins = [
             o.strip()

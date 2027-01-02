@@ -14,7 +14,7 @@ Behavior:
   - On any failure or drift warning, emails a summary via Resend.
   - On weekly tier-2 runs, also sweeps idle trial tokens (folded in from
     the standalone cleanup-cron service — see
-    docs/cost-cuts-plan-cleanup-consolidation-2026-05-06.md).
+    docs/internal/cost-cuts-plan-cleanup-consolidation-2026-05-06.md).
     Suppress with --skip-cleanup or SYNC_SKIP_CLEANUP=1.
   - Exits non-zero if any dataset failed (so Railway/cron logs flag it).
 

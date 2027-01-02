@@ -3,7 +3,7 @@
 -- disambiguate on the FUZZY/CORE match path (single letters, directionals,
 -- multi-location institutions). The matcher's HIGH tier also checks core NOT in
 -- this view; stoplisted cores drop to MEDIUM/LOW and return candidates, never a
--- single asserted entity. See docs/nydos-build-spec-2027-01.md §3.
+-- single asserted entity. See docs/internal/nydos-build-spec-2027-01.md §3.
 --
 -- THRESHOLD CALIBRATION (load of 2027-01-01, 4,305,448 rows): NY State enforces
 -- entity-name distinguishability, so the registry is 99.7% unique by core

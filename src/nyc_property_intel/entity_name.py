@@ -13,7 +13,7 @@ normalized name IS the join key, so both sides must normalize identically.
 If you change ANY rule below, bump ``NORMALIZER_VERSION``. The DOS table stores
 the version at load time and the matcher asserts it; a version change means the
 table must be re-normalized and the stoplist re-derived. See
-``docs/nydos-build-spec-2027-01.md`` for the full spec and the prod-verified
+``docs/internal/nydos-build-spec-2027-01.md`` for the full spec and the prod-verified
 example pairs these rules are built from.
 """
 

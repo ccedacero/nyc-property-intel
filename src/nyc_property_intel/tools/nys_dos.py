@@ -2,7 +2,7 @@
 State Department of State (NY DOS) business-entity record.
 
 WHAT THIS DOES AND DOES NOT DO (the legal boundary is load-bearing — see the
-``data_note`` this tool returns, and docs/nydos-build-spec-2027-01.md §3–§5):
+``data_note`` this tool returns, and docs/internal/nydos-build-spec-2027-01.md §3–§5):
 
   * It confirms which *registered business entity* (LLC / corporation /
     partnership) on the NY DOS public registry is the owner of record named on

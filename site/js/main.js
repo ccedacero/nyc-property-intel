@@ -70,7 +70,7 @@
   // Loops form ID directly. The backend runs the same anti-bot checks
   // as the Loops webhook (disposable / MX / brand-prefix), then issues
   // a token + magic link via the chat-flow primitives.
-  // See docs/signup-rebuild-plan-2026-05-06.md.
+  // See docs/internal/signup-rebuild-plan-2026-05-06.md.
   //
   var SIGNUP_ENDPOINT =
     "https://nyc-property-intel-production.up.railway.app/api/signup";

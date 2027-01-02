@@ -500,7 +500,7 @@ async def test_legacy_webhook_fires_forensic_event(
     is interesting. The new `signup_via_legacy_webhook` event lets us see
     in PostHog who is still POSTing to the published Loops form ID — the
     data point that gates eventual deletion of this route. See
-    docs/signup-rebuild-plan-2026-05-06.md §C.
+    docs/internal/signup-rebuild-plan-2026-05-06.md §C.
     """
     auth = FakeTokenAuth()
     handle = make_webhook_handler(auth)

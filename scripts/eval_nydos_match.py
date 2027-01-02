@@ -19,7 +19,7 @@ Run against PROD (the only DB with nys_dos_entities loaded):
     DATABASE_URL="$RAILWAY_DB" uv run python scripts/eval_nydos_match.py --n 350
 
 Writes a per-BBL CSV next to the summary for auditing. This is the evidence
-behind docs/nydos-build-spec-2027-01.md §6's "HIGH precision >= 98%" gate; the
+behind docs/internal/nydos-build-spec-2027-01.md §6's "HIGH precision >= 98%" gate; the
 committed integration test (tests/test_nydos_matching.py) pins the same gates.
 """
 

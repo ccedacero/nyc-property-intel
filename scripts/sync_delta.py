@@ -5,7 +5,7 @@ Usage:
     DATABASE_URL=postgres://...  SOCRATA_APP_TOKEN=...  \
         uv run python scripts/sync_delta.py hpd_violations [--dry-run] [--reset]
 
-See docs/data-refresh-plan.md for the architecture.
+See docs/internal/data-refresh-plan.md for the architecture.
 """
 
 from __future__ import annotations
@@ -213,7 +213,7 @@ DATASETS: dict[str, DatasetCfg] = {
         # caused by historical pre-_coerce-fix sync runs corrupting the M/D/YYYY
         # values to NULL. The cursor (caseopendate) never re-fetches the
         # 322 affected rows, so a one-shot --reset backfill is required after
-        # this fix lands. See docs/hpd-litigations-findingdate-investigation.md.
+        # this fix lands. See docs/internal/hpd-litigations-findingdate-investigation.md.
         column_map={
             "boroid":        "boro",
             "casejudgement": "openjudgement",
@@ -670,7 +670,7 @@ DRIFT_ERR_PCT = 10.0
 
 # Datasets where Socrata's `rowsCount` permanently disagrees with our local
 # count for documented reasons (frozen source, deduplicated PK versions, etc.).
-# See docs/known-issues.md and coverage_audit.py for the same list.
+# See docs/internal/known-issues.md and coverage_audit.py for the same list.
 # Drift checks are SKIPPED for these to avoid alert spam — the gap is expected.
 KNOWN_FROZEN_SOURCE: set[str] = {
     "dobjobs",            # Socrata stopped 2020-05-21; pre-2020 unenumerable via $offset
@@ -1173,7 +1173,7 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
             logger.info("drift check: actual=%s expected=%s (missing %.2f%%)",
                         actual, expected, missing_pct)
             # Skip drift escalation for datasets with a documented permanent gap.
-            # See KNOWN_FROZEN_SOURCE comment + docs/known-issues.md.
+            # See KNOWN_FROZEN_SOURCE comment + docs/internal/known-issues.md.
             if cfg.key in KNOWN_FROZEN_SOURCE:
                 logger.info("drift accepted: %s is in KNOWN_FROZEN_SOURCE — not alerting",
                             cfg.key)

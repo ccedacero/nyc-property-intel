@@ -1,7 +1,7 @@
 -- 023: secondary indexes for nys_dos_entities — run AFTER the initial bulk load
 -- (scripts/sync_delta.py nys_dos_entities). Building post-load keeps the
 -- 4.31M-row COPY from paying index-maintenance cost per page.
--- See docs/nydos-build-spec-2027-01.md §2.
+-- See docs/internal/nydos-build-spec-2027-01.md §2.
 
 SET maintenance_work_mem = '1GB';
 
