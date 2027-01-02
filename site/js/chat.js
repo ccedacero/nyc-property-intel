@@ -14,8 +14,18 @@
   /* ── Config ──────────────────────────────────────────────────────── */
 
   const API_BASE = "https://nyc-property-intel-production.up.railway.app";
+  // Cloudflare Turnstile sitekey (same site as the homepage form; both the
+  // homepage and /chat are served from nycpropertyintel.com). Public by
+  // design — the secret lives only in the Railway backend. Rendered into the
+  // in-chat email gate; the backend enforces it when SIGNUP_REQUIRE_TURNSTILE
+  // is on and ignores it otherwise.
+  const TURNSTILE_SITEKEY = "0x4AAAAAADY8QhEV-blZh8z1";
   const FREE_LIMIT = 3;
-  const TRIAL_LIMIT = 10;
+  // Must match settings.chat_daily_query_limit / PLAN_LIMITS["trial"] on the
+  // backend (6/day). Drives the "x/6 queries today" counter; if it drifts
+  // above the server cap the UI over-promises and trial users hit a wall
+  // before the counter says they should.
+  const TRIAL_LIMIT = 6;
   const TOKEN_KEY = "nyc_pi_token";
   const EMAIL_KEY = "nyc_pi_email";
   const QUERY_COUNT_KEY = "nyc_pi_qcount";
@@ -429,6 +439,7 @@
           required
           aria-label="Email address"
         >
+        <div class="chat-gate-turnstile" id="gate-turnstile"></div>
         <button type="submit" class="gate-submit-btn" id="gate-submit" disabled aria-disabled="true">Get free access</button>
       </form>
       <p class="chat-gate-error" id="gate-error" role="alert" aria-live="polite"></p>
@@ -441,12 +452,75 @@
     const gateError = gate.querySelector("#gate-error");
     const gateSubmit = gate.querySelector("#gate-submit");
 
-    // Enable button only when a plausible email is typed
-    gateEmail.addEventListener("input", () => {
-      const valid = validateEmail(gateEmail.value.trim());
-      gateSubmit.disabled = !valid;
-      gateSubmit.setAttribute("aria-disabled", String(!valid));
-    });
+    // ── Cloudflare Turnstile gating ──────────────────────────────────
+    // Mirrors the homepage form (main.js): render a widget, gate the submit
+    // button until it issues a token, but fall open after a timeout so a
+    // blocked/broken widget (ad blocker, network) never hard-locks signup.
+    // When the backend flag is OFF the token is ignored server-side, so with
+    // the widget present the only visible change is the brief gate; when the
+    // widget never loads at all, we gate on email alone — exactly today's
+    // behavior. widgetId stays null until Turnstile actually renders.
+    let turnstileToken = "";
+    let turnstileWidgetId = null;
+    let turnstileFallback = false;
+
+    const updateGateSubmit = () => {
+      const emailValid = validateEmail(gateEmail.value.trim());
+      // Only require a token once a widget has actually rendered AND the
+      // fallback window hasn't elapsed.
+      const needToken = turnstileWidgetId !== null && !turnstileFallback;
+      const ok = emailValid && (!needToken || !!turnstileToken);
+      gateSubmit.disabled = !ok;
+      gateSubmit.setAttribute("aria-disabled", String(!ok));
+    };
+
+    const renderTurnstile = () => {
+      if (turnstileWidgetId !== null) return;
+      if (typeof window.turnstile === "undefined" ||
+          typeof window.turnstile.render !== "function") return;
+      const container = gate.querySelector("#gate-turnstile");
+      if (!container) return;
+      try {
+        turnstileWidgetId = window.turnstile.render(container, {
+          sitekey: TURNSTILE_SITEKEY,
+          callback: (t) => { turnstileToken = t || ""; updateGateSubmit(); },
+          "error-callback": () => { turnstileToken = ""; updateGateSubmit(); },
+          "expired-callback": () => { turnstileToken = ""; updateGateSubmit(); },
+        });
+      } catch {
+        turnstileWidgetId = null;
+      }
+      updateGateSubmit();
+    };
+
+    // Turnstile's script tag is async, so it may not be ready on first show.
+    // Try now, then poll briefly; give up after ~10s (widget stays absent →
+    // gate on email only). Separately, fall open after 12s if the widget
+    // rendered but never issued a token.
+    renderTurnstile();
+    const tsPoll = setInterval(() => {
+      if (typeof window.turnstile !== "undefined" &&
+          typeof window.turnstile.render === "function") {
+        clearInterval(tsPoll);
+        renderTurnstile();
+      }
+    }, 300);
+    setTimeout(() => clearInterval(tsPoll), 10000);
+    setTimeout(() => { turnstileFallback = true; updateGateSubmit(); }, 12000);
+
+    const resetTurnstile = () => {
+      turnstileToken = "";
+      if (turnstileWidgetId !== null &&
+          typeof window.turnstile !== "undefined" &&
+          typeof window.turnstile.reset === "function") {
+        try { window.turnstile.reset(turnstileWidgetId); } catch { /* no-op */ }
+      }
+      updateGateSubmit();
+    };
+
+    // Enable button only when a plausible email is typed (and, if a Turnstile
+    // widget is present, a token has been issued).
+    gateEmail.addEventListener("input", updateGateSubmit);
 
     gateForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -460,11 +534,21 @@
       submitBtn.disabled = true;
       submitBtn.textContent = "Sending…";
 
+      // Read the freshest token straight from the widget in case the callback
+      // hasn't fired yet. Empty string is fine when the widget isn't present
+      // or the backend flag is off — the server ignores it in those cases.
+      let tsToken = turnstileToken;
+      if (!tsToken && turnstileWidgetId !== null &&
+          typeof window.turnstile !== "undefined" &&
+          typeof window.turnstile.getResponse === "function") {
+        try { tsToken = window.turnstile.getResponse(turnstileWidgetId) || ""; } catch { tsToken = ""; }
+      }
+
       try {
         const res = await fetch(`${API_BASE}/api/chat/signup`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
+          body: JSON.stringify({ email, turnstile_token: tsToken }),
           credentials: "include",
         });
         const data = await res.json().catch(() => ({}));
@@ -475,8 +559,10 @@
         }
         if (!res.ok) {
           gateError.textContent = data.error || "Something went wrong. Please try again.";
-          submitBtn.disabled = false;
           submitBtn.textContent = "Get free access";
+          // A used/failed Turnstile token can't be resubmitted — reset the
+          // widget (this also re-gates the button until a fresh token lands).
+          resetTurnstile();
         } else if (data.token) {
           // Brand-new email: token issued instantly — no round-trip. Drop the
           // gate and let them keep working right here.
@@ -497,8 +583,11 @@
         }
       } catch {
         gateError.textContent = "Connection error. Please try again.";
-        submitBtn.disabled = false;
         submitBtn.textContent = "Get free access";
+        // The request never reached the server, so the Turnstile token was
+        // not consumed — keep it and just re-evaluate the gate so the user
+        // can retry immediately without waiting for a fresh challenge.
+        updateGateSubmit();
       }
     });
 

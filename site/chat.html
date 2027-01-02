@@ -88,10 +88,17 @@
   <link rel="preconnect" href="https://us-assets.i.posthog.com" crossorigin>
 
   <link rel="stylesheet" href="css/style.css?v=20260813">
-  <link rel="stylesheet" href="css/chat.css?v=20260809">
+  <link rel="stylesheet" href="css/chat.css?v=20270102">
 
   <!-- PostHog analytics -->
   <script src="js/posthog-init.js?v=20260522" defer></script>
+
+  <!-- Cloudflare Turnstile (bot protection for the in-chat signup gate).
+       The widget is rendered explicitly by chat.js into the email gate when
+       it appears. Enforcement is server-side: when SIGNUP_REQUIRE_TURNSTILE
+       =false the backend ignores the token, so the gate behaves exactly as
+       before; when true, /api/chat/signup validates it. -->
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body class="chat-page-body">
   <a href="#chat-input" class="skip-link">Skip to chat input</a>
@@ -265,7 +272,7 @@
   <script src="js/vendor/marked.min.js?v=20260425b" defer></script>
   <script src="js/vendor/purify.min.js?v=20260425b" defer></script>
   <script src="js/main.js?v=20260517" defer></script>
-  <script src="js/chat.js?v=20260927" defer></script>
+  <script src="js/chat.js?v=20270102" defer></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

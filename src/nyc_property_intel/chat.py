@@ -1036,6 +1036,39 @@ def make_chat_handlers(auth: TokenAuth):
             logger.warning("Signup rate limit hit for IP %s", client_ip)
             return JSONResponse({"error": "Too many requests"}, status_code=429)
 
+        # ── Cloudflare Turnstile (bot protection) ────────────────────
+        # Mirrors the /api/signup gate so the in-chat instant-signup path
+        # can't be used to farm trial tokens when the homepage form is
+        # Turnstile-protected. Validated only when SIGNUP_REQUIRE_TURNSTILE
+        # =true AND a secret is configured — identical flag, so both signup
+        # paths activate together. When the flag is off (default) this block
+        # is a no-op and the flow is byte-for-byte unchanged. This endpoint
+        # is the higher-value target: for a brand-new email it returns the
+        # usable token directly in the response (no inbox round-trip), so
+        # gating it closes the cheaper farming path.
+        if settings.signup_require_turnstile:
+            turnstile_token = str(body.get("turnstile_token", "")).strip()
+            verified = await _verify_turnstile(turnstile_token, client_ip)
+            if not verified:
+                logger.warning(
+                    "/api/chat/signup turnstile failed: email=%s ip=%s token_present=%s",
+                    email,
+                    client_ip,
+                    bool(turnstile_token),
+                )
+                ph_capture(
+                    email,
+                    "signup_rejected_turnstile",
+                    {
+                        "source": "chat_signup",
+                        "token_present": bool(turnstile_token),
+                    },
+                )
+                return JSONResponse(
+                    {"error": "Verification failed. Please refresh and try again."},
+                    status_code=403,
+                )
+
         # Anti-bot: disposable / MX / brand-prefix. Returns 200 OK silently
         # on rejection so bots can't enumerate. Same checks as /api/signup.
         rejection = await _anti_bot_check(email, source="chat_signup")

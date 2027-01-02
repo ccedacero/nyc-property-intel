@@ -438,6 +438,16 @@
 
 .chat-gate-input::placeholder { color: var(--text-muted); }
 
+/* Turnstile widget sits on its own row between the email input and the
+   submit button. Empty (0-height) when the widget never renders, so it adds
+   no visible gap in that case. */
+.chat-gate-turnstile {
+  flex-basis: 100%;
+}
+.chat-gate-turnstile:not(:empty) {
+  margin: 0.25rem 0;
+}
+
 .chat-gate-error {
   font-size: 0.8rem;
   color: #fca5a5;
