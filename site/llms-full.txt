@@ -10,7 +10,7 @@ Real-estate investors, attorneys, brokers, lenders, and renters doing due dilige
 
 ## Access model
 
-- Web chat (https://nycpropertyintel.com/chat): first 3 queries free with no signup; a free account gets 10 queries/day for 30 days, including up to 5 full due-diligence reports per day.
+- Web chat (https://nycpropertyintel.com/chat): first 3 queries free with no signup; a free account gets 6 queries/day for 30 days, including up to 2 full due-diligence reports per day.
 - MCP server: free token by email signup on the homepage; connect from Claude Desktop / Claude Code.
 - Pro ($49/mo): full MCP access in Claude Desktop/Code, no daily cap, no 30-day expiry, monitor up to 25 buildings — https://buy.stripe.com/fZubJ1df070efe92bq4Ja00
 - Self-host: unlimited, open source under the MIT license — https://github.com/ccedacero/nyc-property-intel

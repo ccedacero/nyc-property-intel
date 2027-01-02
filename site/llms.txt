@@ -7,7 +7,7 @@
 ## Key pages
 
 - [Home](https://nycpropertyintel.com/): What it does, the 19 tools, the 20+ datasets across 9 city agencies, and FAQ.
-- [Property Lookup (web chat)](https://nycpropertyintel.com/chat): Free interactive lookup — no install required. First 3 queries free with no signup; 10 queries/day with a free account (30-day trial token).
+- [Property Lookup (web chat)](https://nycpropertyintel.com/chat): Free interactive lookup — no install required. First 3 queries free with no signup; 6 queries/day with a free account (30-day trial token).
 - [NYC HPD Violations Lookup](https://nycpropertyintel.com/hpd-violations): Look up any building's HPD Housing Maintenance Code violations by address — Class A/B/C breakdown, open vs. closed status, and why Class C counts matter to renters and buyers.
 - [NYC DOB & ECB Violations Lookup](https://nycpropertyintel.com/dob-violations): Look up DOB and ECB/OATH violations by address — open violations, outstanding ECB penalty balances, and Local Law 153 tax-lien risk from unpaid judgments.
 - [NYC Property Owner Lookup](https://nycpropertyintel.com/property-owner-lookup): Find who owns a building — owner of record (PLUTO), deed history (ACRIS), and the HPD-registration contacts behind an LLC.

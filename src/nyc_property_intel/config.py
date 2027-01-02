@@ -95,24 +95,24 @@ class Settings(BaseSettings):
     # IP-hash scoped over a 24h rolling window. 3 is the chosen balance:
     # enough for one curious user to try a couple of properties, tight
     # enough to bound COGS exposure given the ~$0.32 cost of full DD
-    # reports. Trial value-prop (10/day for 30 days = ~300 total) creates
+    # reports. Trial value-prop (6/day for 30 days = ~180 total) creates
     # a clear signup incentive. Shared NATs still hit it eventually but
     # the average household / small office is only 1-2 active users at once.
     chat_free_query_limit: int = 3
     # Total queries/day for trial tokens on web chat (resets at midnight UTC).
     # Must match auth.PLAN_LIMITS["trial"] so the chat path and MCP path agree.
-    chat_daily_query_limit: int = 10
+    chat_daily_query_limit: int = 6
     # Max analyze_property calls/day for trial tokens (sub-cap of the daily total).
     # Resets at midnight UTC. The remaining (chat_daily_query_limit -
     # chat_analyze_trial_limit) queries are available for other tools / chat.
-    chat_analyze_trial_limit: int = 5
+    chat_analyze_trial_limit: int = 2
     # Max get_nys_dos_entity (owner→NY State entity) calls/day for trial tokens,
     # a sub-cap like chat_analyze_trial_limit. Resets at midnight UTC. anon is
     # blocked entirely (0); pro/team/dev are unlimited. A DOS lookup is a cheap
     # indexed local DB read with no external paid API, so this cap is PRODUCT
     # TIERING (the paid value ladder), not cost control — size it for the
     # upgrade incentive. See docs/internal/nydos-billing-prep-2027-01.md.
-    chat_dos_trial_limit: int = 3
+    chat_dos_trial_limit: int = 2
     # Secret used when hashing visitor IPs for the anonymous chat tracking
     # table (anon_chat_queries). Hash is sha256(ip || secret)[:32], so we never
     # store the raw IP. If empty we fall back to a random per-process value and

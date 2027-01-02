@@ -14,13 +14,14 @@ edits the constants without intending to.
 from __future__ import annotations
 
 
-def test_trial_plan_daily_cap_is_ten():
-    """auth.PLAN_LIMITS['trial'] must be the daily cap from the product spec (10)."""
+def test_trial_plan_daily_cap_is_six():
+    """auth.PLAN_LIMITS['trial'] must be the daily cap from the product spec (6)."""
     from nyc_property_intel.auth import PLAN_LIMITS
 
-    assert PLAN_LIMITS["trial"] == 10, (
-        f"Trial daily cap drifted from spec — got {PLAN_LIMITS['trial']}, expected 10. "
-        "Coordinate with the activation email template (Loops dashboard) before changing."
+    assert PLAN_LIMITS["trial"] == 6, (
+        f"Trial daily cap drifted from spec — got {PLAN_LIMITS['trial']}, expected 6. "
+        "Coordinate with the activation email template (Loops dashboard) and the "
+        "site/chat copy ('6 queries per day') before changing."
     )
 
 
@@ -59,5 +60,14 @@ def test_analyze_subcap_does_not_exceed_total():
     from nyc_property_intel.config import settings
 
     assert settings.chat_analyze_trial_limit <= settings.chat_daily_query_limit
-    # Per the spec: 5 of 10. Lock the exact value.
-    assert settings.chat_analyze_trial_limit == 5
+    # Per the spec: 2 of 6. Lock the exact value.
+    assert settings.chat_analyze_trial_limit == 2
+
+
+def test_dos_subcap_does_not_exceed_total():
+    """get_nys_dos_entity sub-cap must be <= total daily cap, and is pinned to
+    the current product value (2 of 6)."""
+    from nyc_property_intel.config import settings
+
+    assert settings.chat_dos_trial_limit <= settings.chat_daily_query_limit
+    assert settings.chat_dos_trial_limit == 2
