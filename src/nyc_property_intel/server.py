@@ -373,6 +373,7 @@ from nyc_property_intel.tools import (  # noqa: E402
     liens,  # noqa: F401
     lookup,  # noqa: F401
     neighborhood,  # noqa: F401
+    nys_dos,  # noqa: F401
     permits,  # noqa: F401
     rentstab,  # noqa: F401
     tax,  # noqa: F401
