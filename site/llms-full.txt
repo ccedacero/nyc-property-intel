@@ -6,7 +6,7 @@ Free, open-source NYC real-estate due-diligence tool. Ask about any New York Cit
 
 ## Who it's for
 
-Real-estate investors, attorneys, brokers, lenders, and renters doing due diligence on NYC buildings. Typical uses: pre-offer risk screening, checking a landlord's violation history before renting, verifying ownership behind an LLC, pulling sales comps, and generating a full due-diligence report to share with a partner, lender, or attorney.
+Real-estate investors, attorneys, brokers, lenders, and renters doing due diligence on NYC buildings. Typical uses: pre-offer risk screening, checking a landlord's violation history before renting, verifying the owning entity on record behind an LLC, pulling sales comps, and generating a full due-diligence report to share with a partner, lender, or attorney.
 
 ## Access model
 
