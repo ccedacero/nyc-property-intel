@@ -34,6 +34,7 @@ class DatasetCfg:
     cursor_col: str        # Column name in OUR table (used for cursor advance)
     pk_cols: tuple[str, ...]  # Columns forming the primary key for UPSERT (empty for refresh_by_documentid)
     tier: int              # 1 = daily, 2 = weekly, 3 = monthly+
+    domain: str = "data.cityofnewyork.us"  # Socrata host (NY State datasets use "data.ny.gov")
     socrata_cursor_col: str | None = None  # source name if different (e.g. 'received_date' vs 'receiveddate')
     column_map: dict[str, str] | None = None  # source-stripped → target overrides
     # "upsert": ON CONFLICT DO UPDATE keyed on pk_cols (default).
@@ -616,6 +617,7 @@ async def fetch_page(
     offset: int = 0,
     column_map: dict[str, str] | None = None,
     use_offset_with_where: bool = False,
+    domain: str = "data.cityofnewyork.us",
 ) -> list[dict]:
     """Fetch one page; retry with exp backoff. Raises on permanent failure.
 
@@ -629,7 +631,7 @@ async def fetch_page(
         Used when the cursor column is too coarse (e.g. ACRIS goodthroughdate
         where every row in a monthly batch shares one date).
     """
-    url = f"https://data.cityofnewyork.us/resource/{socrata_id}.json"
+    url = f"https://{domain}/resource/{socrata_id}.json"
     params: dict[str, str | int] = {
         "$limit": PAGE_SIZE,
         "$order": f"{cursor_col} ASC",
@@ -665,10 +667,12 @@ async def fetch_page(
     raise RuntimeError(f"giving up after {len(RETRY_BACKOFF_SEC)} retries on {socrata_id}")
 
 
-async def fetch_expected_rowcount(client: httpx.AsyncClient, socrata_id: str) -> int | None:
+async def fetch_expected_rowcount(
+    client: httpx.AsyncClient, socrata_id: str, domain: str = "data.cityofnewyork.us"
+) -> int | None:
     """Pull /api/views/{id}.json metadata for drift comparison."""
     try:
-        r = await client.get(f"https://data.cityofnewyork.us/api/views/{socrata_id}.json")
+        r = await client.get(f"https://{domain}/api/views/{socrata_id}.json")
         r.raise_for_status()
         meta = r.json()
         # Socrata returns row count in different fields depending on dataset type
@@ -939,7 +943,7 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
         cursor_value: str | None = state["cursor_value"]
         is_backfill = cursor_value is None
         is_refresh = cfg.sync_mode == "refresh_by_documentid"
-        expected = await fetch_expected_rowcount(client, cfg.socrata_id)
+        expected = await fetch_expected_rowcount(client, cfg.socrata_id, cfg.domain)
         # In refresh mode, the cursor is a one-time range filter and pagination
         # advances via $offset (the cursor column is too coarse — every row in a
         # monthly batch shares one goodthroughdate). In upsert mode, the cursor
@@ -969,6 +973,7 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
                     offset=offset,
                     column_map=cfg.column_map,
                     use_offset_with_where=is_refresh,
+                    domain=cfg.domain,
                 )
             except Exception as e:
                 logger.exception("fatal fetch error on page %d", page_num)
