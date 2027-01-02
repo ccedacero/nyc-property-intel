@@ -59,6 +59,10 @@ For bugs, please include:
 
 For security issues, see [SECURITY.md](SECURITY.md) — don't open a public issue.
 
+## Docs
+
+`docs/` holds only public, reader-facing docs (self-hosting, SQL reference, demo BBLs, email templates, published blog sources). Plans, QA/eval reports, production notes, user or prospect data and go-to-market material go in `docs/internal/`, which is gitignored — this repo is public, so never commit them.
+
 ## License
 
 By submitting a contribution you agree it will be licensed under the same [MIT License](LICENSE) as the rest of the project.

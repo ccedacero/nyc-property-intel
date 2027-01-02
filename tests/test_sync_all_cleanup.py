@@ -2,7 +2,7 @@
 
 Verifies that sync_all.main() folds in the post-sync cleanup pass that used to
 live in the standalone nyc-property-intel-cron-cleanup Railway service. See
-docs/cost-cuts-plan-cleanup-consolidation-2026-05-06.md.
+docs/internal/cost-cuts-plan-cleanup-consolidation-2026-05-06.md.
 
 Pure unit tests — every external side effect is mocked. No DB, no subprocess,
 no network. Run anywhere.

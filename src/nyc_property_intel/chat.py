@@ -741,25 +741,33 @@ async def _agentic_stream(
 
 # ── analyze_property daily limit ──────────────────────────────────────
 
-async def _count_analyze_today(pool, token_hash: str) -> int:
-    """Return analyze_property calls made today (UTC) for this token.
+async def _count_tool_today(pool, token_hash: str, tool_name: str) -> int:
+    """Return calls of `tool_name` made today (UTC) for this token.
 
     Resets at midnight UTC, matching the daily query counter in
-    mcp_daily_usage (which is keyed on CURRENT_DATE).
+    mcp_daily_usage (which is keyed on CURRENT_DATE). Backs every per-tool
+    sub-cap (analyze_property, get_nys_dos_entity). Fails open (0) so a
+    counting error never hard-blocks a paying user.
     """
     try:
         row = await pool.fetchrow(
             """
             SELECT COUNT(*) AS cnt FROM mcp_usage_log
             WHERE token_hash = $1
-              AND tool_name = 'analyze_property'
+              AND tool_name = $2
               AND called_at >= date_trunc('day', NOW() AT TIME ZONE 'UTC')
             """,
             token_hash,
+            tool_name,
         )
         return int(row["cnt"]) if row else 0
     except Exception:
         return 0  # fail open
+
+
+async def _count_analyze_today(pool, token_hash: str) -> int:
+    """Back-compat shim: analyze_property sub-cap counter."""
+    return await _count_tool_today(pool, token_hash, "analyze_property")
 
 
 # ── Anonymous chat tracking ───────────────────────────────────────────
@@ -1485,8 +1493,9 @@ def make_chat_handlers(auth: TokenAuth):
             anthropic_messages.append(msg)
 
         async def stream_with_analyze_limit():
-            """Wrap _agentic_stream to enforce analyze_property limit mid-stream."""
+            """Wrap _agentic_stream to enforce per-tool limits mid-stream."""
             analyze_calls_this_request = 0
+            dos_calls_this_request = 0
             # De-identified intent capture for the anon funnel log (see
             # _record_anon_chat_query / migration 019). The resolved BBL/address
             # arrive as a `property_resolved` SSE event passing through below.
@@ -1499,8 +1508,12 @@ def make_chat_handlers(auth: TokenAuth):
             # Paid plans (pro/team) are not sub-capped on full reports — they're
             # bounded only by their overall daily_limit — so skip the count for them.
             analyze_count_today = 0
+            dos_count_today = 0
             if token_info and pool and token_info.plan == "trial":
-                analyze_count_today = await _count_analyze_today(pool, token_info.token_hash)
+                analyze_count_today = await _count_tool_today(
+                    pool, token_info.token_hash, "analyze_property")
+                dos_count_today = await _count_tool_today(
+                    pool, token_info.token_hash, "get_nys_dos_entity")
 
             # Stamp persisted reports with the authenticated creator so they
             # appear in that user's "Your Reports" history (migration 018).
@@ -1537,6 +1550,34 @@ def make_chat_handlers(auth: TokenAuth):
                             # letting a cookie-clearing visitor evade the gate.
                             break
                         analyze_calls_this_request += 1
+                    # ── get_nys_dos_entity gate: anon blocked, trial sub-capped,
+                    # pro/team/dev unlimited. Mirrors the analyze gate; break (not
+                    # return) so the request still records below. A DOS lookup is
+                    # a cheap local read, so — like analyze — the block stops
+                    # further streaming/counting rather than the in-flight call.
+                    if parsed.get("type") == "tool_start" and parsed.get("name") == "get_nys_dos_entity":
+                        if not token_info:
+                            yield f"data: {json.dumps({'type': 'text_delta', 'text': '\n\n**Owner-to-entity (NY State DOS) lookups require a free account.** Sign up below to match the owner of record to its registered NY State business entity.'})}\n\n"
+                            yield f"data: {json.dumps({'type': 'done'})}\n\n"
+                            break
+                        if token_info.plan == "trial" and (dos_count_today + dos_calls_this_request) >= settings.chat_dos_trial_limit:
+                            limit = settings.chat_dos_trial_limit
+                            msg = (
+                                f"\n\n*You have used all {limit} owner-entity (NY State DOS) "
+                                "lookups for today. Your limit resets at midnight UTC — "
+                                "upgrade for unlimited lookups.*"
+                            )
+                            yield f"data: {json.dumps({'type': 'text_delta', 'text': msg})}\n\n"
+                            yield f"data: {json.dumps({'type': 'done'})}\n\n"
+                            break
+                        dos_calls_this_request += 1
+                        # Log a usage-log row so tomorrow's COUNT(*) sees it,
+                        # WITHOUT double-bumping mcp_daily_usage (record_call does
+                        # that once below, per request).
+                        if token_info:
+                            asyncio.create_task(
+                                auth.log_tool_call(token_info.token_hash, "get_nys_dos_entity")
+                            )
                 except Exception:
                     pass
                 yield chunk

@@ -37,7 +37,7 @@ _TAX_CLASS_DESCRIPTIONS: dict[str, str] = {
 # roll year N == cur<col> for roll year N-1); returning them under the latest
 # `year` understated the current assessment by a full roll cycle and
 # contradicted lookup_property/analyze_property (which read PLUTO's current
-# assesstot). See docs/qa-comprehensive-2026-09-11.md, finding #3.
+# assesstot). See docs/internal/qa-comprehensive-2026-09-11.md, finding #3.
 _SQL_ASSESSMENT = """\
 SELECT bbl, year, curtaxclass, fintaxclass,
     curmktland, curmkttot, curactland, curacttot, curactextot, curtxbtot,

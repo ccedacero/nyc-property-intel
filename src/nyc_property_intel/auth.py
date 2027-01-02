@@ -319,3 +319,25 @@ class TokenAuth:
                     )
         except Exception as exc:
             logger.warning("Failed to record usage for %s: %s", token_hash[:16], exc)
+
+    async def log_tool_call(self, token_hash: str, tool_name: str) -> None:
+        """Record one mcp_usage_log row WITHOUT bumping the daily counter.
+
+        For a secondary metered tool (e.g. get_nys_dos_entity) whose own
+        per-day sub-cap is derived by COUNT(*) over mcp_usage_log: the request
+        itself is already counted once by record_call (which bumps
+        mcp_daily_usage), so logging the sub-tool here must NOT double-bump the
+        overall daily-query budget. Fire-and-forget; never raises.
+        """
+        try:
+            pool = await self._get_pool()
+            await pool.execute(
+                """
+                INSERT INTO mcp_usage_log (token_hash, tool_name, duration_ms, status_code)
+                VALUES ($1, $2, 0, 200)
+                """,
+                token_hash,
+                tool_name,
+            )
+        except Exception as exc:
+            logger.warning("Failed to log tool call for %s: %s", token_hash[:16], exc)

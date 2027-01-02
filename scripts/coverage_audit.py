@@ -5,7 +5,7 @@ Run against Railway prod DB:
     RAILWAY_DB=postgresql://... uv run python scripts/coverage_audit.py
 
 Outputs JSON-lines on stdout (one row per dataset) and a Markdown summary
-to docs/data-coverage-audit-{YYYY-MM-DD}.md.
+to docs/internal/data-coverage-audit-{YYYY-MM-DD}.md.
 """
 from __future__ import annotations
 
@@ -146,7 +146,7 @@ async def audit_one(pool: asyncpg.Pool, client: httpx.AsyncClient, cfg: DatasetC
 
 
 # Datasets we've explicitly accepted as having a permanent drift from Socrata's
-# headline rowsCount — see docs/known-issues.md for the per-dataset reasoning.
+# headline rowsCount — see docs/internal/known-issues.md for the per-dataset reasoning.
 # Add a key here only after the limitation is documented and product-acknowledged.
 #
 # These are NOT bugs. Audits should treat them as healthy (no red flag).
@@ -169,7 +169,7 @@ def classify(r: dict) -> tuple[str, str]:
     # Honor the accepted-limitation list before any drift math
     if r["key"] in KNOWN_FROZEN_SOURCE:
         return ("FROZEN_ACCEPTED",
-                "accepted limitation — see docs/known-issues.md (no action needed)")
+                "accepted limitation — see docs/internal/known-issues.md (no action needed)")
 
     soc_count = r["soc_count"]
     local = r["local_count"]
@@ -231,7 +231,7 @@ async def main() -> None:
         print(json.dumps(r, default=str))
 
     # Markdown report
-    out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs")
+    out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "internal")
     os.makedirs(out_dir, exist_ok=True)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     md_path = os.path.join(out_dir, f"data-coverage-audit-{today}.md")

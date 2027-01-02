@@ -7,7 +7,7 @@ Covers:
      so a crashed multi-hour backfill can resume from the persisted cursor
      instead of restarting at $offset=0.
 
-See docs/data-refresh-plan.md and the 2026-05-03 nypd_crime_complaints
+See docs/internal/data-refresh-plan.md and the 2026-05-03 nypd_crime_complaints
 incidents (two crashed backfills) for context.
 """
 from __future__ import annotations

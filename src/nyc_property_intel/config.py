@@ -106,6 +106,13 @@ class Settings(BaseSettings):
     # Resets at midnight UTC. The remaining (chat_daily_query_limit -
     # chat_analyze_trial_limit) queries are available for other tools / chat.
     chat_analyze_trial_limit: int = 5
+    # Max get_nys_dos_entity (owner→NY State entity) calls/day for trial tokens,
+    # a sub-cap like chat_analyze_trial_limit. Resets at midnight UTC. anon is
+    # blocked entirely (0); pro/team/dev are unlimited. A DOS lookup is a cheap
+    # indexed local DB read with no external paid API, so this cap is PRODUCT
+    # TIERING (the paid value ladder), not cost control — size it for the
+    # upgrade incentive. See docs/internal/nydos-billing-prep-2027-01.md.
+    chat_dos_trial_limit: int = 3
     # Secret used when hashing visitor IPs for the anonymous chat tracking
     # table (anon_chat_queries). Hash is sha256(ip || secret)[:32], so we never
     # store the raw IP. If empty we fall back to a random per-process value and
@@ -131,7 +138,7 @@ class Settings(BaseSettings):
     # When True, the new POST /api/signup handler will validate the
     # `turnstile_token` field server-side via Cloudflare's siteverify API
     # using `signup_turnstile_secret`. Today both default to off — see
-    # docs/signup-rebuild-plan-2026-05-06.md §1 (deferred for follow-up
+    # docs/internal/signup-rebuild-plan-2026-05-06.md §1 (deferred for follow-up
     # PR; requires Cloudflare account setup first).
     signup_require_turnstile: bool = False
     signup_turnstile_secret: str = ""

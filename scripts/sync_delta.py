@@ -5,22 +5,26 @@ Usage:
     DATABASE_URL=postgres://...  SOCRATA_APP_TOKEN=...  \
         uv run python scripts/sync_delta.py hpd_violations [--dry-run] [--reset]
 
-See docs/data-refresh-plan.md for the architecture.
+See docs/internal/data-refresh-plan.md for the architecture.
 """
 
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import asyncio
+import dataclasses
+import json
 import logging
 import os
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import asyncpg
 import httpx
+
+from nyc_property_intel.entity_name import NORMALIZER_VERSION, normalize_entity_name
 
 logger = logging.getLogger("sync_delta")
 
@@ -34,12 +38,30 @@ class DatasetCfg:
     cursor_col: str        # Column name in OUR table (used for cursor advance)
     pk_cols: tuple[str, ...]  # Columns forming the primary key for UPSERT (empty for refresh_by_documentid)
     tier: int              # 1 = daily, 2 = weekly, 3 = monthly+
+    domain: str = "data.cityofnewyork.us"  # Socrata host (NY State datasets use "data.ny.gov")
     socrata_cursor_col: str | None = None  # source name if different (e.g. 'received_date' vs 'receiveddate')
     column_map: dict[str, str] | None = None  # source-stripped → target overrides
     # "upsert": ON CONFLICT DO UPDATE keyed on pk_cols (default).
     # "refresh_by_documentid": ACRIS sub-tables — no per-row PK; for each batch,
     #   delete all existing rows whose documentid appears in the page, then insert.
     sync_mode: str = "upsert"
+    # full_refresh: clear the cursor at the start of every run so the whole
+    #   dataset is re-paginated and UPSERTed. For sources with no modified-date
+    #   column (e.g. NY DOS n9v6-gdp6), where a cursor would miss amendments.
+    full_refresh: bool = False
+    # row_enricher: per-row transform applied after key-normalization and before
+    #   upsert, to populate locally-derived columns (e.g. normalized_name).
+    row_enricher: Callable[[dict], dict] | None = None
+    # keyset_col: Socrata source column to seek-paginate the backfill on, instead
+    #   of $offset. MUST be unique and have a total sort order (e.g. a primary
+    #   key). Deep $offset makes the source sort-and-skip N rows per page, which
+    #   data.ny.gov 500s on past ~1.6M rows; keyset pages ($where col > last,
+    #   $order col ASC) are PK index range scans that stay cheap at any depth.
+    keyset_col: str | None = None
+    # post_load_sql: statements run (outside a transaction, each best-effort)
+    # after a successful non-dry-run load — e.g. refreshing a derived
+    # materialized view so it tracks the freshly-loaded base table.
+    post_load_sql: tuple[str, ...] = ()
 
 
 def _normalize_socrata_keys(row: dict, column_map: dict[str, str] | None = None) -> dict:
@@ -133,6 +155,40 @@ def _is_valid_date_cursor(value) -> bool:
     from datetime import date, timedelta
     return d <= date.today() + timedelta(days=1)
 
+# NY DOS entity dataset (n9v6-gdp6) — 30 source fields. Our table columns use
+# the same underscored names, so the column_map is derived (source key with the
+# underscores _normalize_socrata_keys strips → the underscored target column).
+_NYS_DOS_FIELDS: tuple[str, ...] = (
+    "dos_id", "current_entity_name", "initial_dos_filing_date", "county",
+    "jurisdiction", "entity_type", "dos_process_name", "dos_process_address_1",
+    "dos_process_address_2", "dos_process_city", "dos_process_state",
+    "dos_process_zip", "chairman_name", "chairman_address_1",
+    "chairman_address_2", "chairman_city", "chairman_state", "chairman_zip",
+    "registered_agent_name", "registered_agent_address_1",
+    "registered_agent_address_2", "registered_agent_city",
+    "registered_agent_state", "registered_agent_zip", "location_name",
+    "location_address_1", "location_address_2", "location_city",
+    "location_state", "location_zip",
+)
+_NYS_DOS_COLUMN_MAP: dict[str, str] = {
+    f.replace("_", ""): f for f in _NYS_DOS_FIELDS if "_" in f
+}
+
+
+def _enrich_nys_dos(row: dict) -> dict:
+    """Populate normalized_* columns at load using the shared normalizer.
+
+    Uses normalize_entity_name(source="dos") — the SAME function the query-time
+    matcher uses — so the load and query sides produce identical join keys.
+    """
+    nn = normalize_entity_name(row.get("current_entity_name"), source="dos")
+    row["normalized_name"] = nn.normalized
+    row["normalized_core"] = nn.core
+    row["suffix_class"] = nn.suffix_class
+    row["normalizer_ver"] = NORMALIZER_VERSION
+    return row
+
+
 DATASETS: dict[str, DatasetCfg] = {
     "hpd_violations": DatasetCfg(
         key="hpd_violations", socrata_id="wvxf-dwi5", table="hpd_violations",
@@ -157,7 +213,7 @@ DATASETS: dict[str, DatasetCfg] = {
         # caused by historical pre-_coerce-fix sync runs corrupting the M/D/YYYY
         # values to NULL. The cursor (caseopendate) never re-fetches the
         # 322 affected rows, so a one-shot --reset backfill is required after
-        # this fix lands. See docs/hpd-litigations-findingdate-investigation.md.
+        # this fix lands. See docs/internal/hpd-litigations-findingdate-investigation.md.
         column_map={
             "boroid":        "boro",
             "casejudgement": "openjudgement",
@@ -581,6 +637,21 @@ DATASETS: dict[str, DatasetCfg] = {
             "remarktext": "remarktextline",
         },
     ),
+    # NY State Dept of State business-entity registry (data.ny.gov). 4.31M rows,
+    # no modified-date column → monthly FULL refresh (full_refresh=True), UPSERT
+    # on dos_id. normalized_* columns populated at load via _enrich_nys_dos.
+    # Keyset-paginated on dos_id (unique PK): data.ny.gov 500s on deep $offset
+    # past ~1.6M rows, so $offset backfill cannot complete this dataset.
+    "nys_dos_entities": DatasetCfg(
+        key="nys_dos_entities", socrata_id="n9v6-gdp6", table="nys_dos_entities",
+        domain="data.ny.gov",
+        cursor_col="initial_dos_filing_date", pk_cols=("dos_id",), tier=3,
+        full_refresh=True, keyset_col="dos_id",
+        column_map=_NYS_DOS_COLUMN_MAP,
+        row_enricher=_enrich_nys_dos,
+        # Keep the genericness stoplist in step with the freshly-reloaded table.
+        post_load_sql=("REFRESH MATERIALIZED VIEW CONCURRENTLY nys_dos_name_stoplist;",),
+    ),
 }
 
 # The YTD feed shares the historic feed's schema and column map.
@@ -599,7 +670,7 @@ DRIFT_ERR_PCT = 10.0
 
 # Datasets where Socrata's `rowsCount` permanently disagrees with our local
 # count for documented reasons (frozen source, deduplicated PK versions, etc.).
-# See docs/known-issues.md and coverage_audit.py for the same list.
+# See docs/internal/known-issues.md and coverage_audit.py for the same list.
 # Drift checks are SKIPPED for these to avoid alert spam — the gap is expected.
 KNOWN_FROZEN_SOURCE: set[str] = {
     "dobjobs",            # Socrata stopped 2020-05-21; pre-2020 unenumerable via $offset
@@ -616,10 +687,17 @@ async def fetch_page(
     offset: int = 0,
     column_map: dict[str, str] | None = None,
     use_offset_with_where: bool = False,
+    domain: str = "data.cityofnewyork.us",
+    keyset_col: str | None = None,
+    keyset_value: str | None = None,
 ) -> list[dict]:
     """Fetch one page; retry with exp backoff. Raises on permanent failure.
 
-    Three modes:
+    Four modes:
+      - Keyset backfill (keyset_col set): $order keyset_col ASC, seek past the
+        last value via $where keyset_col > keyset_value. No $offset, so each
+        page is an index range scan that stays cheap at any depth. Used where
+        deep $offset 500s (data.ny.gov). Requires a unique keyset_col.
       - Backfill (cursor_value is None): paginate by $offset, no $where.
       - Incremental (cursor_value set): use $where on cursor_col, advance via
         the page max each iteration. Requires the source to be indexed on
@@ -629,12 +707,14 @@ async def fetch_page(
         Used when the cursor column is too coarse (e.g. ACRIS goodthroughdate
         where every row in a monthly batch shares one date).
     """
-    url = f"https://data.cityofnewyork.us/resource/{socrata_id}.json"
-    params: dict[str, str | int] = {
-        "$limit": PAGE_SIZE,
-        "$order": f"{cursor_col} ASC",
-    }
-    if cursor_value:
+    url = f"https://{domain}/resource/{socrata_id}.json"
+    params: dict[str, str | int] = {"$limit": PAGE_SIZE}
+    if keyset_col is not None:
+        params["$order"] = f"{keyset_col} ASC"
+        if keyset_value is not None:
+            params["$where"] = f"{keyset_col} > '{keyset_value}'"
+    elif cursor_value:
+        params["$order"] = f"{cursor_col} ASC"
         # Normalize: PG-formatted timestamps ('2026-04-06 00:00:00') need to
         # become ISO-8601 ('2026-04-06T00:00:00') for SoQL.
         normalized = cursor_value.replace(" ", "T", 1)
@@ -642,6 +722,7 @@ async def fetch_page(
         if use_offset_with_where:
             params["$offset"] = offset
     else:
+        params["$order"] = f"{cursor_col} ASC"
         params["$offset"] = offset
 
     for attempt, wait in enumerate([0, *RETRY_BACKOFF_SEC]):
@@ -662,13 +743,20 @@ async def fetch_page(
             raise
         except (httpx.ReadError, httpx.ReadTimeout, httpx.ConnectError, httpx.RemoteProtocolError):
             continue
+        except json.JSONDecodeError:
+            # Flaky Socrata hosts (observed on data.ny.gov at deep $offset) can
+            # return HTTP 200 with a truncated/corrupt body. Treat as transient.
+            logger.warning("malformed JSON body (HTTP 200) — retrying")
+            continue
     raise RuntimeError(f"giving up after {len(RETRY_BACKOFF_SEC)} retries on {socrata_id}")
 
 
-async def fetch_expected_rowcount(client: httpx.AsyncClient, socrata_id: str) -> int | None:
+async def fetch_expected_rowcount(
+    client: httpx.AsyncClient, socrata_id: str, domain: str = "data.cityofnewyork.us"
+) -> int | None:
     """Pull /api/views/{id}.json metadata for drift comparison."""
     try:
-        r = await client.get(f"https://data.cityofnewyork.us/api/views/{socrata_id}.json")
+        r = await client.get(f"https://{domain}/api/views/{socrata_id}.json")
         r.raise_for_status()
         meta = r.json()
         # Socrata returns row count in different fields depending on dataset type
@@ -928,8 +1016,9 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
             if not state:
                 logger.error("no sync_state row for %s — run migration 001/002", cfg.key)
                 return 2
-            if reset:
-                logger.warning("--reset: clearing cursor for full backfill")
+            if reset or cfg.full_refresh:
+                why = "--reset" if reset else "full_refresh"
+                logger.warning("%s: clearing cursor for full backfill", why)
                 await conn.execute(
                     "UPDATE sync_state SET cursor_value = NULL WHERE dataset_key = $1", cfg.key
                 )
@@ -939,7 +1028,7 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
         cursor_value: str | None = state["cursor_value"]
         is_backfill = cursor_value is None
         is_refresh = cfg.sync_mode == "refresh_by_documentid"
-        expected = await fetch_expected_rowcount(client, cfg.socrata_id)
+        expected = await fetch_expected_rowcount(client, cfg.socrata_id, cfg.domain)
         # In refresh mode, the cursor is a one-time range filter and pagination
         # advances via $offset (the cursor column is too coarse — every row in a
         # monthly batch shares one goodthroughdate). In upsert mode, the cursor
@@ -957,6 +1046,11 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
         page_num = 0
         offset = 0
         max_cursor_seen: str | None = cursor_value
+        # Keyset backfill seeks past the last row's key each page (no $offset).
+        # Always starts from None so a full_refresh run re-pulls every row (to
+        # catch amendments) and UPSERTs; a crash just redoes cheap PK scans.
+        use_keyset = cfg.keyset_col is not None and is_backfill
+        keyset_last: str | None = None
 
         while True:
             page_num += 1
@@ -969,6 +1063,9 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
                     offset=offset,
                     column_map=cfg.column_map,
                     use_offset_with_where=is_refresh,
+                    domain=cfg.domain,
+                    keyset_col=cfg.keyset_col if use_keyset else None,
+                    keyset_value=keyset_last if use_keyset else None,
                 )
             except Exception as e:
                 logger.exception("fatal fetch error on page %d", page_num)
@@ -980,6 +1077,14 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
                 logger.info("end of stream — %d rows added across %d pages",
                             total_added, page_num - 1)
                 break
+
+            if cfg.row_enricher is not None:
+                rows = [cfg.row_enricher(r) for r in rows]
+
+            if use_keyset:
+                # Rows arrive ordered by keyset_col ASC, so the last row holds
+                # the page's max key — seek past it on the next page.
+                keyset_last = rows[-1][cfg.keyset_col]
 
             page_max = max(
                 (_normalize_cursor_date(r[cfg.cursor_col]) for r in rows
@@ -1050,12 +1155,25 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
                     expected_rows=expected, actual_rows=actual, success=True,
                 )
 
+        # Post-load maintenance (e.g. REFRESH MATERIALIZED VIEW CONCURRENTLY for
+        # a derived view). Each statement runs on its own connection outside a
+        # transaction (CONCURRENTLY forbids running inside one) and is
+        # best-effort — a failure here must not fail an otherwise-good load.
+        if not dry_run and cfg.post_load_sql:
+            for stmt in cfg.post_load_sql:
+                try:
+                    async with pool.acquire() as conn:
+                        await conn.execute(stmt)
+                    logger.info("post-load SQL ok: %s", stmt.strip().split(chr(10))[0][:80])
+                except Exception as e:
+                    logger.warning("post-load SQL failed (%s…): %s", stmt.strip()[:40], e)
+
         if expected and expected > 0 and actual < expected:
             missing_pct = (expected - actual) / expected * 100
             logger.info("drift check: actual=%s expected=%s (missing %.2f%%)",
                         actual, expected, missing_pct)
             # Skip drift escalation for datasets with a documented permanent gap.
-            # See KNOWN_FROZEN_SOURCE comment + docs/known-issues.md.
+            # See KNOWN_FROZEN_SOURCE comment + docs/internal/known-issues.md.
             if cfg.key in KNOWN_FROZEN_SOURCE:
                 logger.info("drift accepted: %s is in KNOWN_FROZEN_SOURCE — not alerting",
                             cfg.key)
