@@ -11,16 +11,19 @@ See docs/data-refresh-plan.md for the architecture.
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import asyncio
+import dataclasses
 import logging
 import os
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import asyncpg
 import httpx
+
+from nyc_property_intel.entity_name import NORMALIZER_VERSION, normalize_entity_name
 
 logger = logging.getLogger("sync_delta")
 
@@ -41,6 +44,13 @@ class DatasetCfg:
     # "refresh_by_documentid": ACRIS sub-tables — no per-row PK; for each batch,
     #   delete all existing rows whose documentid appears in the page, then insert.
     sync_mode: str = "upsert"
+    # full_refresh: clear the cursor at the start of every run so the whole
+    #   dataset is re-paginated and UPSERTed. For sources with no modified-date
+    #   column (e.g. NY DOS n9v6-gdp6), where a cursor would miss amendments.
+    full_refresh: bool = False
+    # row_enricher: per-row transform applied after key-normalization and before
+    #   upsert, to populate locally-derived columns (e.g. normalized_name).
+    row_enricher: Callable[[dict], dict] | None = None
 
 
 def _normalize_socrata_keys(row: dict, column_map: dict[str, str] | None = None) -> dict:
@@ -133,6 +143,40 @@ def _is_valid_date_cursor(value) -> bool:
         return False
     from datetime import date, timedelta
     return d <= date.today() + timedelta(days=1)
+
+# NY DOS entity dataset (n9v6-gdp6) — 30 source fields. Our table columns use
+# the same underscored names, so the column_map is derived (source key with the
+# underscores _normalize_socrata_keys strips → the underscored target column).
+_NYS_DOS_FIELDS: tuple[str, ...] = (
+    "dos_id", "current_entity_name", "initial_dos_filing_date", "county",
+    "jurisdiction", "entity_type", "dos_process_name", "dos_process_address_1",
+    "dos_process_address_2", "dos_process_city", "dos_process_state",
+    "dos_process_zip", "chairman_name", "chairman_address_1",
+    "chairman_address_2", "chairman_city", "chairman_state", "chairman_zip",
+    "registered_agent_name", "registered_agent_address_1",
+    "registered_agent_address_2", "registered_agent_city",
+    "registered_agent_state", "registered_agent_zip", "location_name",
+    "location_address_1", "location_address_2", "location_city",
+    "location_state", "location_zip",
+)
+_NYS_DOS_COLUMN_MAP: dict[str, str] = {
+    f.replace("_", ""): f for f in _NYS_DOS_FIELDS if "_" in f
+}
+
+
+def _enrich_nys_dos(row: dict) -> dict:
+    """Populate normalized_* columns at load using the shared normalizer.
+
+    Uses normalize_entity_name(source="dos") — the SAME function the query-time
+    matcher uses — so the load and query sides produce identical join keys.
+    """
+    nn = normalize_entity_name(row.get("current_entity_name"), source="dos")
+    row["normalized_name"] = nn.normalized
+    row["normalized_core"] = nn.core
+    row["suffix_class"] = nn.suffix_class
+    row["normalizer_ver"] = NORMALIZER_VERSION
+    return row
+
 
 DATASETS: dict[str, DatasetCfg] = {
     "hpd_violations": DatasetCfg(
@@ -582,6 +626,17 @@ DATASETS: dict[str, DatasetCfg] = {
             "remarktext": "remarktextline",
         },
     ),
+    # NY State Dept of State business-entity registry (data.ny.gov). 4.31M rows,
+    # no modified-date column → monthly FULL refresh (full_refresh=True), UPSERT
+    # on dos_id. normalized_* columns populated at load via _enrich_nys_dos.
+    "nys_dos_entities": DatasetCfg(
+        key="nys_dos_entities", socrata_id="n9v6-gdp6", table="nys_dos_entities",
+        domain="data.ny.gov",
+        cursor_col="initial_dos_filing_date", pk_cols=("dos_id",), tier=3,
+        full_refresh=True,
+        column_map=_NYS_DOS_COLUMN_MAP,
+        row_enricher=_enrich_nys_dos,
+    ),
 }
 
 # The YTD feed shares the historic feed's schema and column map.
@@ -932,8 +987,9 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
             if not state:
                 logger.error("no sync_state row for %s — run migration 001/002", cfg.key)
                 return 2
-            if reset:
-                logger.warning("--reset: clearing cursor for full backfill")
+            if reset or cfg.full_refresh:
+                why = "--reset" if reset else "full_refresh"
+                logger.warning("%s: clearing cursor for full backfill", why)
                 await conn.execute(
                     "UPDATE sync_state SET cursor_value = NULL WHERE dataset_key = $1", cfg.key
                 )
@@ -985,6 +1041,9 @@ async def sync_dataset(cfg: DatasetCfg, *, dry_run: bool, reset: bool) -> int:
                 logger.info("end of stream — %d rows added across %d pages",
                             total_added, page_num - 1)
                 break
+
+            if cfg.row_enricher is not None:
+                rows = [cfg.row_enricher(r) for r in rows]
 
             page_max = max(
                 (_normalize_cursor_date(r[cfg.cursor_col]) for r in rows
