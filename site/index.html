@@ -126,7 +126,7 @@
           "name": "Is NYC Property Intel free?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes, in tiers: (1) anyone can try 3 free queries in the chat with no signup at all; (2) after that, sign up for free to get a personal token good for 10 queries per day for 30 days (~300 total queries; including up to 5 full due-diligence reports per day); (3) self-host is unlimited under the MIT license. Pro ($49/mo) removes the daily cap and the 30-day expiry and gives you full access inside Claude Desktop and Claude Code."
+            "text": "Yes, in tiers. (1) Anyone can try <strong>3 free queries</strong> in the web chat with no signup at all &mdash; just open the chat in any browser and type an address. (2) After that, <strong>sign up for free</strong> to get a personal token good for <strong>10 queries per day for 30 days</strong> (~300 queries total, including up to 5 full due-diligence reports per day). (3) Because the project is open source under the MIT license, you can self-host the server against your own Postgres and run it without limits. The free tier also includes the <strong>Watch this building</strong> alert feature for up to 25 buildings. <strong>Pro ($49/mo)</strong> removes the daily cap and the 30-day token expiry and lets you use every tool directly inside Claude Desktop and Claude Code."
           }
         },
         {
@@ -134,7 +134,7 @@
           "name": "What data sources does NYC Property Intel use?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "NYC Property Intel aggregates data from 20+ official NYC public record datasets: PLUTO (property profiles), HPD violations and complaints, DOB violations and permits, DOF sales records, ACRIS deed transfers, rent stabilization data, tax assessments, FDNY fire incidents, NYPD crime complaints, 311 service requests, marshal eviction records, and more. All data is loaded from NYC Open Data into PostgreSQL via the nycdb project as a local mirror for query performance. The Socrata API is used as a fallback only."
+            "text": "NYC Property Intel aggregates <strong>20+ official NYC public-record datasets</strong> across nine city agencies, reached through 18 AI tools. They include PLUTO property profiles (DCP), HPD violations, complaints, registrations, and litigations, DOB violations and permits, ECB/OATH penalties, DOF rolling and annual sales, assessments, exemptions, and tax liens, ACRIS deed and mortgage records back to 1966, rent-stabilization counts, FDNY fire incidents, NYPD crime complaints, 311 service requests, and marshal eviction records. All data is loaded from <strong>NYC Open Data</strong> and agency sources into PostgreSQL via the <a href='https://github.com/nycdb/nycdb' target='_blank' rel='noopener noreferrer'>nycdb</a> project as a local mirror for query speed; the Socrata API is a fallback only. Freshness depends on each agency&rsquo;s publishing cadence and our ingest pipeline, so verify any record against the source agency before acting on it."
           }
         },
         {
@@ -142,7 +142,7 @@
           "name": "What is a BBL number and how do I find it?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "BBL stands for Borough-Block-Lot — the unique 10-digit identifier for every tax lot in New York City. For example, 1-00835-0001 is a Manhattan property (Borough 1, Block 835, Lot 1). You can find a property’s BBL by asking Claude: “Look up [address]” — the lookup_property tool resolves any NYC street address to its canonical BBL automatically. BBLs are also available via NYC’s ZoLa map and the ACRIS website."
+            "text": "BBL stands for <strong>Borough-Block-Lot</strong> &mdash; the unique 10-digit identifier NYC assigns to every tax lot. The first digit is the borough (1 Manhattan, 2 the Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island), followed by a 5-digit block and a 4-digit lot; for example, <code>1-00835-0001</code> is a Manhattan lot (Borough 1, Block 835, Lot 1). The BBL is the key that ties records together across PLUTO, ACRIS, HPD, DOB, and DOF, so almost every city dataset is keyed to it. The easiest way to find one is to ask Claude <em>&ldquo;Look up [address]&rdquo;</em>: the <code>lookup_property</code> tool uses the city&rsquo;s PAD and GeoClient address directories to resolve any NYC street address to its canonical BBL automatically. BBLs are also shown on NYC&rsquo;s ZoLa zoning map and on the ACRIS website."
           }
         },
         {
@@ -150,7 +150,7 @@
           "name": "How do I check NYC building violations?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ask Claude: “What violations does [address] have?” The get_property_issues tool returns HPD housing violations (Class A non-hazardous, Class B hazardous, Class C immediately hazardous), DOB building code violations, and ECB/OATH monetary penalties. Results include open/closed status, issue date, and penalty amounts. Class C violations are the most serious — they are classed as immediately hazardous, can trigger HPD emergency repairs billed back to the owner, and the liability transfers to the buyer at closing."
+            "text": "Ask Claude <em>&ldquo;What violations does [address] have?&rdquo;</em> The <code>get_property_issues</code> tool pulls three separate violation systems at once: <strong>HPD</strong> housing-maintenance violations, graded Class&nbsp;A (non-hazardous), Class&nbsp;B (hazardous), and Class&nbsp;C (immediately hazardous); <strong>DOB</strong> building-code violations from the Department of Buildings; and <strong>ECB/OATH</strong> violations, which carry monetary penalties. Each result shows open or closed status, the issue date, the governing code section, and any penalty amount, so you can see whether a building is in good standing or quietly accumulating fines. Class&nbsp;C violations deserve the most attention: they are classed as immediately hazardous, can trigger HPD emergency repairs billed back to the owner, and generally remain the property&rsquo;s responsibility after a sale. You can also use the free <a href='/hpd-violations'>HPD violations</a> and <a href='/dob-violations'>DOB &amp; ECB violations</a> lookup pages."
           }
         },
         {
@@ -158,7 +158,7 @@
           "name": "How do I check NYC property tax liens?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ask Claude: “Does [address] have any tax liens?” The get_liens_and_encumbrances tool returns outstanding DOF tax liens from the lien sale list and ACRIS mortgage records — lender names, outstanding amounts, and satisfaction status. Active tax liens follow the property — you inherit them when you close. Worth checking before any offer."
+            "text": "Ask Claude <em>&ldquo;Does [address] have any tax liens?&rdquo;</em> The <code>get_liens_and_encumbrances</code> tool returns outstanding <strong>DOF tax liens</strong> drawn from the city&rsquo;s lien-sale list, alongside mortgages and other encumbrances recorded in <strong>ACRIS</strong> &mdash; lender names, recorded amounts, recording dates, and whether a satisfaction has been filed. Unpaid property taxes, water and sewer charges, and certain other municipal debts can attach to the property itself, and in New York City qualifying liens may be sold to a third party through the annual tax-lien sale. Because these liens generally run with the property rather than the owner, they are worth checking before you make an offer or go to contract. Treat the results as a research starting point and confirm any lien with DOF and a title search, not as a substitute for a professional title report."
           }
         },
         {
@@ -166,7 +166,7 @@
           "name": "How do I find NYC rent stabilized buildings?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ask Claude: “Is [address] rent stabilized?” The get_rent_stabilization tool returns rent-stabilized unit counts by year for 2007–2017, derived from NYC DOF property tax bills via taxbills.nyc / JustFix.nyc. A declining count over time may indicate deregulation — a critical factor in cash-flow underwriting for multifamily properties. (2018–present coverage planned.)"
+            "text": "Ask Claude <em>&ldquo;Is [address] rent stabilized?&rdquo;</em> The <code>get_rent_stabilization</code> tool returns the number of rent-stabilized units registered in a building by year, derived from NYC DOF property-tax bills compiled by <strong>taxbills.nyc / JustFix.nyc</strong>. A unit count that declines over the years can be a sign of deregulation or buyout activity, which matters when you are underwriting the rent roll on a multifamily building or checking your own apartment&rsquo;s status. Read this as a historical indicator, not a definitive legal determination. <strong>Coverage runs 2007&ndash;2017 and predates the 2019 HSTPA rent-law changes, so it does not reflect a building&rsquo;s current rent-regulation status.</strong> Always confirm present status directly with New York State Homes and Community Renewal (DHCR), which maintains the official registration, before relying on it for any decision."
           }
         },
         {
@@ -174,7 +174,7 @@
           "name": "What is ACRIS in NYC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "ACRIS (Automated City Register Information System) is the NYC Department of Finance’s database of recorded property documents — deeds, mortgages, liens, satisfactions, and UCC filings going back to 1966. NYC Property Intel queries ACRIS data to show ownership transfer history, recorded mortgages, and lien satisfactions. Ask Claude: “Show me the deed history for [address]” or “What mortgages are recorded on [address]?”"
+            "text": "ACRIS (the <strong>Automated City Register Information System</strong>) is the NYC Department of Finance&rsquo;s public database of recorded property documents &mdash; deeds, mortgages, assignments, satisfactions, liens, and UCC filings &mdash; for properties in Manhattan, the Bronx, Brooklyn, and Queens, with records going back to 1966. (Staten Island records are kept by the Richmond County Clerk.) NYC Property Intel reads ACRIS data to reconstruct a property&rsquo;s ownership-transfer history, show recorded mortgages and the parties named on them, and indicate whether older liens have been satisfied. ACRIS reflects the names exactly as they were recorded on each document, which are often LLCs or other entities; the tool reports those recorded names and does not determine the individuals behind an entity. Ask Claude <em>&ldquo;Show me the deed history for [address]&rdquo;</em> or <em>&ldquo;What mortgages are recorded on [address]?&rdquo;</em>"
           }
         },
         {
@@ -182,7 +182,7 @@
           "name": "What is the difference between HPD, DOB, and ECB violations?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "HPD violations are housing code violations issued by the Department of Housing Preservation and Development, classified as A (non-hazardous), B (hazardous), or C (immediately hazardous). DOB violations are building code violations from the Department of Buildings. ECB violations are issued by the Environmental Control Board (now OATH) for building, fire, and environmental infractions — they carry monetary penalties. All three are surfaced by the get_property_issues tool."
+            "text": "The three systems come from different agencies and cover different problems. <strong>HPD violations</strong> are housing-maintenance violations issued by the Department of Housing Preservation and Development, typically for conditions inside residential buildings such as heat, hot water, mold, pests, or peeling paint; they are graded Class&nbsp;A (non-hazardous), Class&nbsp;B (hazardous), and Class&nbsp;C (immediately hazardous). <strong>DOB violations</strong> come from the Department of Buildings and concern the building itself &mdash; construction, structural, mechanical, and zoning matters, including work done without a permit. <strong>ECB violations</strong>, now adjudicated at OATH, are issued for building, fire, and environmental infractions and carry monetary penalties set at a hearing. The same condition can generate more than one violation type, and unresolved issues may escalate into fines, HPD litigation, or stop-work orders. The <code>get_property_issues</code> tool surfaces all three together for a single address or BBL."
           }
         },
         {
@@ -190,7 +190,7 @@
           "name": "Is NYC Property Intel a property appraisal tool?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. NYC Property Intel is a due diligence research tool, not an appraisal tool. It surfaces public record data for informational purposes only. It does not estimate property values and must not be used as a substitute for a licensed appraisal or for credit decisions. Always consult a licensed appraiser for valuation opinions."
+            "text": "No. NYC Property Intel is a <strong>due-diligence research tool</strong>, not an appraisal tool. It surfaces public-record data &mdash; violations, sales, ownership, zoning, liens, and tax status &mdash; for informational purposes so you can understand a building before you sign, offer, or file. It does not produce an opinion of value, and its comparable-sales feature is a research input only. It <strong>must not</strong> be used to value property in connection with a mortgage, credit, or lending decision, or as a substitute for a licensed appraisal, title search, or building inspection. Property valuation in those contexts is regulated work that calls for a licensed professional who has inspected the property and applied recognized appraisal standards. For a valuation opinion you can rely on, always engage a licensed appraiser, and use this tool to gather the public records that inform your own analysis and theirs."
           }
         },
         {
@@ -198,7 +198,7 @@
           "name": "Does NYC Property Intel comply with fair housing law?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. NYC Property Intel provides building and property data from public city records only. It does not provide demographic data, tenant screening, or any analysis based on protected characteristics. It operates in compliance with the Fair Housing Act, the New York State Human Rights Law, and the NYC Human Rights Law. See the Fair Housing section for full details."
+            "text": "Yes. NYC Property Intel works only with <strong>building- and property-level public records</strong> &mdash; violations, permits, sales, ownership, zoning, liens, and tax status. It does not provide demographic data about a neighborhood or its occupants, does not screen or evaluate tenants or prospective tenants, and does not rank areas by &ldquo;desirability&rdquo; based on who lives there. It will not perform analysis based on race, color, national origin, religion, sex, familial status, disability, age, sexual orientation, gender identity or expression, lawful source of income, or any other characteristic protected by federal, state, or local law. It is designed and operated to be consistent with the <strong>Fair Housing Act</strong>, the <strong>New York State Human Rights Law</strong>, and the <strong>New York City Human Rights Law</strong>. See the <a href='#fair-housing'>Fair Housing section</a> for the full list of what the tool will and will not do."
           }
         },
         {
@@ -206,7 +206,7 @@
           "name": "How do I look up building permits in NYC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "NYC building permits are filed with the Department of Buildings (DOB) and recorded in the BIS (Building Information System). Using NYC Property Intel’s get_building_permits tool, you can retrieve all DOB job filings for a property — new buildings, alterations, demolitions, and sign permits — including scope of work, estimated cost, job status, and applicant name. Ask Claude: “What permits have been filed at [address]?”"
+            "text": "NYC building permits and job filings are handled by the <strong>Department of Buildings (DOB)</strong> and recorded in its BIS (Building Information System) and DOB&nbsp;NOW platforms. With NYC Property Intel&rsquo;s <code>get_building_permits</code> tool you can retrieve the DOB job filings on a property &mdash; new buildings, alterations, demolitions, plumbing, and sign work &mdash; including the scope of work, estimated cost, current job status, and the applicant of record. Reading permits alongside violations helps you spot unpermitted work, stalled or expired jobs, open applications that could hold up a Certificate of Occupancy, and whether completed work was ever signed off. Coverage is most complete from <strong>2020 to the present</strong>; some pre-2020 historical filings may be incomplete because of source-data limitations. Ask Claude <em>&ldquo;What permits have been filed at [address]?&rdquo;</em> and confirm anything decision-critical against DOB&rsquo;s own records."
           }
         },
         {
@@ -214,7 +214,7 @@
           "name": "Can AI access NYC public property records?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. NYC Property Intel is an MCP server that gives Claude AI direct access to 20+ NYC public record datasets. Claude can look up properties, check violations, pull sales history, find comparable sales, and generate comprehensive due-diligence reports — all from public city records. Available as a hosted service or self-hosted via the open-source repo."
+            "text": "Yes. NYC Property Intel is an <strong>MCP (Model Context Protocol) server</strong> that gives Claude structured access to 20+ NYC public-record datasets through 18 purpose-built tools. Once connected, Claude can resolve an address to its BBL, check HPD, DOB, and ECB violations, pull DOF and ACRIS sales and ownership history, review liens, permits, 311 and tenant complaints, evictions, and rent-stabilization history, find comparable sales, and assemble a plain-English due-diligence summary &mdash; all from public city data, with each answer stamped with its data vintage. You can use it two ways: through the <a href='/chat'>hosted web chat</a> with no install, or by self-hosting the open-source server against your own PostgreSQL database under the MIT license. It reads published public records only; it does not access private, sealed, or non-public information about a property or its owners."
           }
         },
         {
@@ -222,7 +222,7 @@
           "name": "Can I monitor an NYC building for new violations?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes — look up the building in the chat and use the free Watch this building option (it also appears on every shared report page). You’ll get an email alert if the building picks up a new HPD, DOB, or ECB violation or a new HPD litigation case — only when something actually changes, checked against the daily data sync, and at most one email per building per week. It’s free for up to 25 buildings per email, and you can stop alerts at any time."
+            "text": "Yes. Look up the building <a href='/chat'>in the chat</a> and choose the free <strong>Watch this building</strong> option, which also appears on every shared report page. Once a building is on your watch list, you&rsquo;ll get an email when it picks up a <strong>new HPD, DOB, or ECB violation or a new HPD litigation case</strong> &mdash; the alert fires only when something actually changes, measured against our daily data sync rather than on a fixed schedule, and batched to at most one email per building per week so you are not flooded. Watching is free for up to <strong>25 buildings</strong> on a single email address, and you can stop alerts at any time from the link in any message. Because alerts depend on when each agency publishes and on our ingest pipeline, treat them as an early heads-up and verify anything important against the source agency."
           }
         }
       ]
@@ -960,91 +960,91 @@ pg_restore -U nycdb -d nycdb --no-owner --jobs=4 data/nycdb.dump
           <details class="faq-item">
             <summary class="faq-q">Is NYC Property Intel free?</summary>
             <div class="faq-a">
-              <p>Yes, in tiers: (1) anyone can try <strong>3 free queries</strong> in the chat with no signup at all; (2) after that, <strong>sign up for free</strong> to get a personal token good for <strong>10 queries per day for 30 days</strong> (~300 total queries; including up to 5 full due-diligence reports per day); (3) self-host is unlimited under the MIT license. <strong>Pro ($49/mo)</strong> removes the daily cap and the 30-day expiry and gives you full access inside Claude Desktop and Claude Code.</p>
+              <p>Yes, in tiers. (1) Anyone can try <strong>3 free queries</strong> in the web chat with no signup at all &mdash; just open the chat in any browser and type an address. (2) After that, <strong>sign up for free</strong> to get a personal token good for <strong>10 queries per day for 30 days</strong> (~300 queries total, including up to 5 full due-diligence reports per day). (3) Because the project is open source under the MIT license, you can self-host the server against your own Postgres and run it without limits. The free tier also includes the <strong>Watch this building</strong> alert feature for up to 25 buildings. <strong>Pro ($49/mo)</strong> removes the daily cap and the 30-day token expiry and lets you use every tool directly inside Claude Desktop and Claude Code.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">What data sources does NYC Property Intel use?</summary>
             <div class="faq-a">
-              <p>NYC Property Intel aggregates data from 20+ official NYC public record datasets: PLUTO (property profiles), HPD violations and complaints, DOB violations and permits, DOF sales records, ACRIS deed transfers, rent stabilization data, tax assessments, FDNY fire incidents, NYPD crime complaints, 311 service requests, marshal eviction records, and more. All data is loaded from NYC Open Data into PostgreSQL via the <a href="https://github.com/nycdb/nycdb" target="_blank" rel="noopener noreferrer">nycdb</a> project as a local mirror for query performance. The Socrata API is used as a fallback only.</p>
+              <p>NYC Property Intel aggregates <strong>20+ official NYC public-record datasets</strong> across nine city agencies, reached through 18 AI tools. They include PLUTO property profiles (DCP), HPD violations, complaints, registrations, and litigations, DOB violations and permits, ECB/OATH penalties, DOF rolling and annual sales, assessments, exemptions, and tax liens, ACRIS deed and mortgage records back to 1966, rent-stabilization counts, FDNY fire incidents, NYPD crime complaints, 311 service requests, and marshal eviction records. All data is loaded from <strong>NYC Open Data</strong> and agency sources into PostgreSQL via the <a href='https://github.com/nycdb/nycdb' target='_blank' rel='noopener noreferrer'>nycdb</a> project as a local mirror for query speed; the Socrata API is a fallback only. Freshness depends on each agency&rsquo;s publishing cadence and our ingest pipeline, so verify any record against the source agency before acting on it.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">What is a BBL number and how do I find it?</summary>
             <div class="faq-a">
-              <p>BBL stands for Borough-Block-Lot &mdash; the unique 10-digit identifier for every tax lot in New York City. For example, <code>1-00835-0001</code> is a Manhattan property (Borough 1, Block 835, Lot 1). You can find a property&rsquo;s BBL by asking Claude: <em>&ldquo;Look up [address]&rdquo;</em> &mdash; the <code>lookup_property</code> tool resolves any NYC street address to its canonical BBL automatically. BBLs are also available via NYC&rsquo;s ZoLa map and the ACRIS website.</p>
+              <p>BBL stands for <strong>Borough-Block-Lot</strong> &mdash; the unique 10-digit identifier NYC assigns to every tax lot. The first digit is the borough (1 Manhattan, 2 the Bronx, 3 Brooklyn, 4 Queens, 5 Staten Island), followed by a 5-digit block and a 4-digit lot; for example, <code>1-00835-0001</code> is a Manhattan lot (Borough 1, Block 835, Lot 1). The BBL is the key that ties records together across PLUTO, ACRIS, HPD, DOB, and DOF, so almost every city dataset is keyed to it. The easiest way to find one is to ask Claude <em>&ldquo;Look up [address]&rdquo;</em>: the <code>lookup_property</code> tool uses the city&rsquo;s PAD and GeoClient address directories to resolve any NYC street address to its canonical BBL automatically. BBLs are also shown on NYC&rsquo;s ZoLa zoning map and on the ACRIS website.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">How do I check NYC building violations?</summary>
             <div class="faq-a">
-              <p>Ask Claude: <em>&ldquo;What violations does [address] have?&rdquo;</em> The <code>get_property_issues</code> tool returns HPD housing violations (Class&nbsp;A non-hazardous, Class&nbsp;B hazardous, Class&nbsp;C immediately hazardous), DOB building code violations, and ECB/OATH monetary penalties. Results include open/closed status, issue date, and penalty amounts. Class C violations are the most serious &mdash; they are classed as immediately hazardous, can trigger HPD emergency repairs billed back to the owner, and the liability transfers to the buyer at closing.</p>
+              <p>Ask Claude <em>&ldquo;What violations does [address] have?&rdquo;</em> The <code>get_property_issues</code> tool pulls three separate violation systems at once: <strong>HPD</strong> housing-maintenance violations, graded Class&nbsp;A (non-hazardous), Class&nbsp;B (hazardous), and Class&nbsp;C (immediately hazardous); <strong>DOB</strong> building-code violations from the Department of Buildings; and <strong>ECB/OATH</strong> violations, which carry monetary penalties. Each result shows open or closed status, the issue date, the governing code section, and any penalty amount, so you can see whether a building is in good standing or quietly accumulating fines. Class&nbsp;C violations deserve the most attention: they are classed as immediately hazardous, can trigger HPD emergency repairs billed back to the owner, and generally remain the property&rsquo;s responsibility after a sale. You can also use the free <a href='/hpd-violations'>HPD violations</a> and <a href='/dob-violations'>DOB &amp; ECB violations</a> lookup pages.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">How do I check NYC property tax liens?</summary>
             <div class="faq-a">
-              <p>Ask Claude: <em>&ldquo;Does [address] have any tax liens?&rdquo;</em> The <code>get_liens_and_encumbrances</code> tool returns outstanding DOF tax liens from the lien sale list and ACRIS mortgage records &mdash; lender names, outstanding amounts, and satisfaction status. Active tax liens follow the property &mdash; you inherit them when you close. Worth checking before any offer.</p>
+              <p>Ask Claude <em>&ldquo;Does [address] have any tax liens?&rdquo;</em> The <code>get_liens_and_encumbrances</code> tool returns outstanding <strong>DOF tax liens</strong> drawn from the city&rsquo;s lien-sale list, alongside mortgages and other encumbrances recorded in <strong>ACRIS</strong> &mdash; lender names, recorded amounts, recording dates, and whether a satisfaction has been filed. Unpaid property taxes, water and sewer charges, and certain other municipal debts can attach to the property itself, and in New York City qualifying liens may be sold to a third party through the annual tax-lien sale. Because these liens generally run with the property rather than the owner, they are worth checking before you make an offer or go to contract. Treat the results as a research starting point and confirm any lien with DOF and a title search, not as a substitute for a professional title report.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">How do I find NYC rent stabilized buildings?</summary>
             <div class="faq-a">
-              <p>Ask Claude: <em>&ldquo;Is [address] rent stabilized?&rdquo;</em> The <code>get_rent_stabilization</code> tool returns rent-stabilized unit counts by year for 2007&ndash;2017, derived from NYC DOF property tax bills via taxbills.nyc / JustFix.nyc. A declining count over time may indicate deregulation &mdash; a critical factor in cash-flow underwriting for multifamily properties. (2018&ndash;present coverage planned.)</p>
+              <p>Ask Claude <em>&ldquo;Is [address] rent stabilized?&rdquo;</em> The <code>get_rent_stabilization</code> tool returns the number of rent-stabilized units registered in a building by year, derived from NYC DOF property-tax bills compiled by <strong>taxbills.nyc / JustFix.nyc</strong>. A unit count that declines over the years can be a sign of deregulation or buyout activity, which matters when you are underwriting the rent roll on a multifamily building or checking your own apartment&rsquo;s status. Read this as a historical indicator, not a definitive legal determination. <strong>Coverage runs 2007&ndash;2017 and predates the 2019 HSTPA rent-law changes, so it does not reflect a building&rsquo;s current rent-regulation status.</strong> Always confirm present status directly with New York State Homes and Community Renewal (DHCR), which maintains the official registration, before relying on it for any decision.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">What is ACRIS in NYC?</summary>
             <div class="faq-a">
-              <p>ACRIS (Automated City Register Information System) is the NYC Department of Finance&rsquo;s database of recorded property documents &mdash; deeds, mortgages, liens, satisfactions, and UCC filings going back to 1966. NYC Property Intel queries ACRIS data to show ownership transfer history, recorded mortgages, and lien satisfactions. Ask Claude: <em>&ldquo;Show me the deed history for [address]&rdquo;</em> or <em>&ldquo;What mortgages are recorded on [address]?&rdquo;</em></p>
+              <p>ACRIS (the <strong>Automated City Register Information System</strong>) is the NYC Department of Finance&rsquo;s public database of recorded property documents &mdash; deeds, mortgages, assignments, satisfactions, liens, and UCC filings &mdash; for properties in Manhattan, the Bronx, Brooklyn, and Queens, with records going back to 1966. (Staten Island records are kept by the Richmond County Clerk.) NYC Property Intel reads ACRIS data to reconstruct a property&rsquo;s ownership-transfer history, show recorded mortgages and the parties named on them, and indicate whether older liens have been satisfied. ACRIS reflects the names exactly as they were recorded on each document, which are often LLCs or other entities; the tool reports those recorded names and does not determine the individuals behind an entity. Ask Claude <em>&ldquo;Show me the deed history for [address]&rdquo;</em> or <em>&ldquo;What mortgages are recorded on [address]?&rdquo;</em></p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">What is the difference between HPD, DOB, and ECB violations?</summary>
             <div class="faq-a">
-              <p>HPD violations are housing code violations issued by the Department of Housing Preservation and Development, classified as A (non-hazardous), B (hazardous), or C (immediately hazardous). DOB violations are building code violations from the Department of Buildings. ECB violations are issued by the Environmental Control Board (now OATH) for building, fire, and environmental infractions &mdash; they carry monetary penalties. All three are surfaced by the <code>get_property_issues</code> tool.</p>
+              <p>The three systems come from different agencies and cover different problems. <strong>HPD violations</strong> are housing-maintenance violations issued by the Department of Housing Preservation and Development, typically for conditions inside residential buildings such as heat, hot water, mold, pests, or peeling paint; they are graded Class&nbsp;A (non-hazardous), Class&nbsp;B (hazardous), and Class&nbsp;C (immediately hazardous). <strong>DOB violations</strong> come from the Department of Buildings and concern the building itself &mdash; construction, structural, mechanical, and zoning matters, including work done without a permit. <strong>ECB violations</strong>, now adjudicated at OATH, are issued for building, fire, and environmental infractions and carry monetary penalties set at a hearing. The same condition can generate more than one violation type, and unresolved issues may escalate into fines, HPD litigation, or stop-work orders. The <code>get_property_issues</code> tool surfaces all three together for a single address or BBL.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">Is NYC Property Intel a property appraisal tool?</summary>
             <div class="faq-a">
-              <p>No. NYC Property Intel is a <strong>due diligence research tool</strong>, not an appraisal tool. It surfaces public record data for informational purposes only. It does not estimate property values and must not be used as a substitute for a licensed appraisal or for credit decisions. Always consult a licensed appraiser for valuation opinions.</p>
+              <p>No. NYC Property Intel is a <strong>due-diligence research tool</strong>, not an appraisal tool. It surfaces public-record data &mdash; violations, sales, ownership, zoning, liens, and tax status &mdash; for informational purposes so you can understand a building before you sign, offer, or file. It does not produce an opinion of value, and its comparable-sales feature is a research input only. It <strong>must not</strong> be used to value property in connection with a mortgage, credit, or lending decision, or as a substitute for a licensed appraisal, title search, or building inspection. Property valuation in those contexts is regulated work that calls for a licensed professional who has inspected the property and applied recognized appraisal standards. For a valuation opinion you can rely on, always engage a licensed appraiser, and use this tool to gather the public records that inform your own analysis and theirs.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">Does NYC Property Intel comply with fair housing law?</summary>
             <div class="faq-a">
-              <p>Yes. NYC Property Intel provides building and property data from public city records only. It does not provide demographic data, tenant screening, or any analysis based on protected characteristics. It operates in compliance with the Fair Housing Act, the New York State Human Rights Law, and the NYC Human Rights Law. See the <a href="#fair-housing">Fair Housing section</a> for full details.</p>
+              <p>Yes. NYC Property Intel works only with <strong>building- and property-level public records</strong> &mdash; violations, permits, sales, ownership, zoning, liens, and tax status. It does not provide demographic data about a neighborhood or its occupants, does not screen or evaluate tenants or prospective tenants, and does not rank areas by &ldquo;desirability&rdquo; based on who lives there. It will not perform analysis based on race, color, national origin, religion, sex, familial status, disability, age, sexual orientation, gender identity or expression, lawful source of income, or any other characteristic protected by federal, state, or local law. It is designed and operated to be consistent with the <strong>Fair Housing Act</strong>, the <strong>New York State Human Rights Law</strong>, and the <strong>New York City Human Rights Law</strong>. See the <a href='#fair-housing'>Fair Housing section</a> for the full list of what the tool will and will not do.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">How do I look up building permits in NYC?</summary>
             <div class="faq-a">
-              <p>NYC building permits are filed with the Department of Buildings (DOB) and recorded in the BIS (Building Information System). Using NYC Property Intel&rsquo;s <code>get_building_permits</code> tool, you can retrieve all DOB job filings for a property &mdash; new buildings, alterations, demolitions, and sign permits &mdash; including scope of work, estimated cost, job status, and applicant name. Ask Claude: &ldquo;What permits have been filed at [address]?&rdquo;</p>
+              <p>NYC building permits and job filings are handled by the <strong>Department of Buildings (DOB)</strong> and recorded in its BIS (Building Information System) and DOB&nbsp;NOW platforms. With NYC Property Intel&rsquo;s <code>get_building_permits</code> tool you can retrieve the DOB job filings on a property &mdash; new buildings, alterations, demolitions, plumbing, and sign work &mdash; including the scope of work, estimated cost, current job status, and the applicant of record. Reading permits alongside violations helps you spot unpermitted work, stalled or expired jobs, open applications that could hold up a Certificate of Occupancy, and whether completed work was ever signed off. Coverage is most complete from <strong>2020 to the present</strong>; some pre-2020 historical filings may be incomplete because of source-data limitations. Ask Claude <em>&ldquo;What permits have been filed at [address]?&rdquo;</em> and confirm anything decision-critical against DOB&rsquo;s own records.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">Can AI access NYC public property records?</summary>
             <div class="faq-a">
-              <p>Yes. NYC Property Intel is an <abbr title="Model Context Protocol">MCP</abbr> server that gives Claude AI direct access to 20+ NYC public record datasets. Claude can look up properties, check violations, pull sales history, find comparable sales, and generate comprehensive due-diligence reports &mdash; all from public city records. Available as a hosted service or self-hosted via the open-source repo.</p>
+              <p>Yes. NYC Property Intel is an <strong>MCP (Model Context Protocol) server</strong> that gives Claude structured access to 20+ NYC public-record datasets through 18 purpose-built tools. Once connected, Claude can resolve an address to its BBL, check HPD, DOB, and ECB violations, pull DOF and ACRIS sales and ownership history, review liens, permits, 311 and tenant complaints, evictions, and rent-stabilization history, find comparable sales, and assemble a plain-English due-diligence summary &mdash; all from public city data, with each answer stamped with its data vintage. You can use it two ways: through the <a href='/chat'>hosted web chat</a> with no install, or by self-hosting the open-source server against your own PostgreSQL database under the MIT license. It reads published public records only; it does not access private, sealed, or non-public information about a property or its owners.</p>
             </div>
           </details>
 
           <details class="faq-item">
             <summary class="faq-q">Can I monitor an NYC building for new violations?</summary>
             <div class="faq-a">
-              <p>Yes &mdash; look up the building <a href="/chat">in the chat</a> and use the free <strong>Watch this building</strong> option (it also appears on every shared report page). You&rsquo;ll get an email alert if the building picks up a new HPD, DOB, or ECB violation or a new HPD litigation case &mdash; only when something actually changes, checked against the daily data sync, and at most one email per building per week. It&rsquo;s free for up to 25 buildings per email, and you can stop alerts at any time.</p>
+              <p>Yes. Look up the building <a href='/chat'>in the chat</a> and choose the free <strong>Watch this building</strong> option, which also appears on every shared report page. Once a building is on your watch list, you&rsquo;ll get an email when it picks up a <strong>new HPD, DOB, or ECB violation or a new HPD litigation case</strong> &mdash; the alert fires only when something actually changes, measured against our daily data sync rather than on a fixed schedule, and batched to at most one email per building per week so you are not flooded. Watching is free for up to <strong>25 buildings</strong> on a single email address, and you can stop alerts at any time from the link in any message. Because alerts depend on when each agency publishes and on our ingest pipeline, treat them as an early heads-up and verify anything important against the source agency.</p>
             </div>
           </details>
 
