@@ -134,12 +134,19 @@ class Settings(BaseSettings):
     # if cost-sensitive. Same graceful 429 + `free_global_limit_reached`.
     chat_anon_global_daily_cap: int = 2500
 
-    # ── /api/signup Cloudflare Turnstile (deferred — accepted but NOT enforced) ──
-    # When True, the new POST /api/signup handler will validate the
-    # `turnstile_token` field server-side via Cloudflare's siteverify API
-    # using `signup_turnstile_secret`. Today both default to off — see
-    # docs/internal/signup-rebuild-plan-2026-05-06.md §1 (deferred for follow-up
-    # PR; requires Cloudflare account setup first).
+    # ── Cloudflare Turnstile (bot protection on signup) ──────────────────
+    # Fully wired end-to-end on BOTH signup paths — the homepage form
+    # (/api/signup) and the in-chat email gate (/api/chat/signup) each render
+    # a Turnstile widget and send a `turnstile_token`. When this flag is True
+    # AND `signup_turnstile_secret` is set, both handlers validate the token
+    # server-side via Cloudflare's siteverify API and 403 on failure; when
+    # False (default) the token is ignored and signup behaves as if Turnstile
+    # were absent. The public sitekey is already live in the deployed HTML.
+    # To ACTIVATE: create/confirm the Turnstile site in Cloudflare, then set
+    # SIGNUP_REQUIRE_TURNSTILE=true and SIGNUP_TURNSTILE_SECRET=<secret> in
+    # Railway — no code change needed. Flipping the flag without a secret set
+    # would 403 every signup (_verify_turnstile returns False on empty secret),
+    # so always set the secret in the same deploy.
     signup_require_turnstile: bool = False
     signup_turnstile_secret: str = ""
 
